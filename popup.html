@@ -6,144 +6,341 @@
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-  <div class="shell">
-    <!-- Top Instrument Bar -->
-    <header class="topbar">
-      <div class="brand-lockup">
+  <div class="workbench" id="workbenchRoot">
+    <!-- Left Vertical Hardware Rail -->
+    <aside class="rail" aria-label="Primary navigation">
+      <div class="rail-brand" title="DoneDing v10.1">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M10 3.2a4.6 4.6 0 0 0-4.6 4.6v2.3c0 .7-.25 1.38-.7 1.9l-.62.72c-.34.4-.06 1.03.47 1.03h10.9c.53 0 .81-.63.47-1.03l-.62-.72a2.9 2.9 0 0 1-.7-1.9V7.8A4.6 4.6 0 0 0 10 3.2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M8.3 15.8a1.9 1.9 0 0 0 3.4 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
         <span class="status-led" id="headerStatusLed" title="Monitor Active"></span>
-        <h1 class="brand-title">DoneDing</h1>
-        <span class="inline-telemetry" id="headerTelemetry">0 open</span>
       </div>
 
-      <div class="topbar-controls">
-        <button id="themeToggleBtn" class="icon-control" title="Switch Theme (Studio Carbon / Warm Paper)" aria-label="Switch Theme">
-          <svg class="svg-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="8" cy="8" r="3.2"></circle>
-            <path d="M8 1.5v1.8M8 12.7v1.8M1.5 8h1.8M12.7 8h1.8M3.4 3.4l1.3 1.3M11.3 11.3l1.3 1.3M12.6 3.4l-1.3 1.3M4.7 11.3l-1.3 1.3"></path>
+      <nav class="rail-nav" role="tablist" aria-label="Views" aria-orientation="vertical">
+        <button class="nav-link active" data-tab="view-sessions" role="tab" aria-selected="true" aria-controls="view-sessions" title="Live Monitor (1)">
+          <span class="nav-ico-wrap">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 10h2.8l2.1-5.2 3.2 10.4 2.1-5.2H17"/>
+            </svg>
+            <span class="rail-badge" id="navSessionsCount">0</span>
+          </span>
+          <span class="nav-label">Live</span>
+        </button>
+
+        <button class="nav-link" data-tab="view-alerts" role="tab" aria-selected="false" aria-controls="view-alerts" title="Alerts &amp; Banner Styles (2)">
+          <span class="nav-ico-wrap">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="14" height="5" rx="2"/>
+              <path d="M5 13h10M7 16.5h6"/>
+            </svg>
+          </span>
+          <span class="nav-label">Alerts</span>
+        </button>
+
+        <button class="nav-link nav-link-pro" data-tab="view-pro" role="tab" aria-selected="false" aria-controls="view-pro" id="navProTabBtn" title="DoneDing Pro Pass (3)">
+          <span class="nav-ico-wrap">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 2.8l2.1 4.5 4.9.6-3.6 3.3.9 4.8L10 13.7 5.7 16l.9-4.8L3 7.9l4.9-.6L10 2.8Z"/>
+            </svg>
+          </span>
+          <span class="nav-label">Pro</span>
+        </button>
+      </nav>
+
+      <div class="rail-bottom">
+        <button id="themeToggleBtn" class="rail-util-btn" title="Switch Charcoal / Stone Theme" aria-label="Switch Theme">
+          <svg class="svg-icon icon-sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="8" cy="8" r="3"></circle>
+            <path d="M8 1.75v1.5M8 12.75v1.5M1.75 8h1.5M12.75 8h1.5M3.58 3.58l1.06 1.06M11.36 11.36l1.06 1.06M12.42 3.58l-1.06 1.06M4.64 11.36l-1.06 1.06"></path>
+          </svg>
+          <svg class="svg-icon icon-moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M13.2 10.1A5.5 5.5 0 0 1 5.9 2.8a5.5 5.5 0 1 0 7.3 7.3Z"></path>
           </svg>
         </button>
 
-        <label class="rocker" title="Master Monitor Switch">
-          <input type="checkbox" id="enabledToggle" checked>
-          <span class="rocker-track">
-            <span class="rocker-thumb"></span>
+        <label class="power-switch" title="Master Monitor Power">
+          <input type="checkbox" id="enabledToggle" checked aria-label="Master Monitor Power">
+          <span class="power-cap">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+              <path d="M8 2.4v4.4"/>
+              <path d="M5.1 4.2a4.8 4.8 0 1 0 5.8 0"/>
+            </svg>
           </span>
         </label>
       </div>
-    </header>
+    </aside>
 
-    <!-- Redesigned Top-Bar Notification Card inside Extension (No Replay Button) -->
-    <section class="top-alert-wrap">
-      <div class="top-alert-card" id="topNotifBar" aria-live="polite">
-        <span class="top-alert-accent" id="topNotifAccent" style="background-color: #D97757"></span>
-        <div class="top-alert-body">
-          <div class="top-alert-headline">
-            <span class="top-alert-site" id="topNotifSite">Waiting for AI completion</span>
-            <span class="top-alert-time" id="topNotifTime">Live</span>
+    <!-- Right Main Workspace -->
+    <div class="stage">
+      <!-- VIEW 1: LIVE MONITOR -->
+      <main class="view active" id="view-sessions" role="tabpanel">
+        <header class="stage-head">
+          <div class="head-left">
+            <div class="head-title-row">
+              <h1 class="stage-title">DoneDing</h1>
+              <button id="planBadgeBtn" class="plan-pill is-pro" title="Founding Early Access">Early Access</button>
+              <span class="standby-pill" id="standbyPill" aria-hidden="true">Standby</span>
+            </div>
+            <div class="head-meta">
+              <span id="headerTelemetry">0 sessions open</span>
+              <span class="meta-dot">·</span>
+              <span id="footerCompletionsCount">0 completed</span>
+            </div>
           </div>
-          <div class="top-alert-subline">
-            <svg class="svg-wave" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
-              <path d="M2.5 8v2M5.5 5v6M8.5 3v10M11.5 6v4M14 7v2"></path>
+
+          <button type="button" class="audition-btn" id="topNotifBar" title="Click to audition chime" aria-live="polite">
+            <span class="vu-bars" aria-hidden="true">
+              <span class="vu-bar"></span>
+              <span class="vu-bar"></span>
+              <span class="vu-bar"></span>
+            </span>
+            <span class="ribbon-marker" id="topNotifAccent" style="background-color: #FF5722"></span>
+            <span class="audition-copy">
+              <span class="audition-sound" id="topNotifSound">Pro Chime</span>
+              <span class="audition-sub" id="topNotifSite">Tap to audition</span>
+            </span>
+            <span class="audition-time" id="topNotifTime">♪</span>
+          </button>
+        </header>
+
+        <div class="section-bar">
+          <div class="section-label-wrap">
+            <h2 class="section-label">Open AI Sessions</h2>
+            <span class="pro-mark" title="Unlimited parallel tabs &amp; 10 chimes">PRO</span>
+          </div>
+          <button id="refreshTabsBtn" class="ghost-btn" title="Rescan open browser tabs">
+            <svg class="svg-icon-xs" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M13.5 8a5.5 5.5 0 1 1-1.4-3.7"></path>
+              <path d="M13.5 2.5v2.8h-2.8"></path>
             </svg>
-            <span class="top-alert-sound" id="topNotifSound">Pro Chime</span>
+            <span>Rescan</span>
+          </button>
+        </div>
+
+        <div id="multiTabList" class="session-deck" role="list">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="section-bar section-bar-log">
+          <h2 class="section-label">Recent Activity</h2>
+          <button id="clearHistoryBtn" class="ghost-btn">Clear</button>
+        </div>
+
+        <div id="recentHistoryList" class="activity-list" role="list">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Docked Hardware Gain Fader -->
+        <div class="fader-dock">
+          <div class="fader-top">
+            <label for="volumeSlider" class="fader-label">Output Gain</label>
+            <span class="fader-status" id="footerStatusText">27 AI hosts</span>
+            <output id="volumeLabel" class="fader-readout" for="volumeSlider">85%</output>
+          </div>
+          <input type="range" id="volumeSlider" min="5" max="100" value="85" class="fader-slider" aria-label="Output gain volume">
+          <div class="fader-ticks" aria-hidden="true">
+            <span class="tick-major"></span><span></span><span></span><span></span>
+            <span class="tick-major"></span><span></span><span></span><span></span>
+            <span class="tick-major"></span>
           </div>
         </div>
-      </div>
-    </section>
+      </main>
 
-    <!-- 2-Tab Segmented Navigation Bar -->
-    <nav class="seg-nav" role="tablist" aria-label="Views">
-      <button class="seg-btn active" data-tab="view-sessions" role="tab" aria-selected="true">
-        <span>Open Sessions</span>
-        <span class="seg-count" id="navSessionsCount">0</span>
-      </button>
-      <button class="seg-btn" data-tab="view-alerts" role="tab" aria-selected="false">
-        <span>Trigger Settings</span>
-      </button>
-    </nav>
+      <!-- VIEW 2: ALERTS & BANNER STUDIO -->
+      <main class="view" id="view-alerts" role="tabpanel">
+        <header class="stage-head stage-head-compact">
+          <div class="head-left">
+            <h1 class="stage-title">Alerts &amp; Banners</h1>
+            <span class="head-meta" id="bannerDetailText">Armed: Apple Island · Click any style to preview</span>
+          </div>
+          <button type="button" id="previewBannerBtn" class="primary-chip-btn" title="Preview armed banner on current tab">
+            Preview ↗
+          </button>
+        </header>
 
-    <!-- VIEW 1: Open Sessions + Per-Session Sound Selector + Output Gain -->
-    <main class="view active" id="view-sessions" role="tabpanel">
-      <div class="section-bar">
-        <h2 class="section-heading">Active AI tabs (uncheck to silence, pick sound per tab)</h2>
-        <button id="refreshTabsBtn" class="ghost-action" title="Rescan Chrome tabs">
-          <svg class="svg-icon-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M13.5 8a5.5 5.5 0 1 1-1.4-3.7"></path>
-            <path d="M13.5 2.5v2.8h-2.8"></path>
-          </svg>
-          <span>Scan</span>
-        </button>
-      </div>
+        <!-- Visual Banner Style Picker Grid (1 Featured Classic + 12 Pro 3x4 Grid) -->
+        <div class="studio-block" id="bannerStudioRow">
+          <div class="section-bar section-bar-tight">
+            <div class="section-label-wrap">
+              <h2 class="section-label">Banner Style</h2>
+              <span class="pro-mark">12 PRO</span>
+            </div>
+            <span class="studio-hint" id="armedStyleBadge">Apple Island</span>
+          </div>
 
-      <div id="multiTabList" class="session-table" role="list">
-        <!-- Populated dynamically with open AI tabs across all windows -->
-      </div>
+          <div class="style-grid" id="bannerStyleGrid" role="radiogroup" aria-label="Banner style">
+            <button type="button" class="style-tile style-tile-classic is-selected" data-style="apple" data-label="Apple Island" role="radio" aria-checked="true">
+              <span class="classic-pill-icon" aria-hidden="true">
+                <span class="classic-pill-dot"></span>
+              </span>
+              <span class="tile-name">Apple Island</span>
+              <span class="tile-tag-free">Classic · Free</span>
+            </button>
 
-      <!-- Output Gain directly in Open Sessions -->
-      <div class="fader-block">
-        <div class="fader-header">
-          <label for="volumeSlider" class="fader-label">Output gain (Master volume)</label>
-          <output id="volumeLabel" class="fader-readout">85%</output>
+            <button type="button" class="style-tile" data-style="cat" data-label="Walking Cat" role="radio" aria-checked="false">
+              <span class="tile-ico" aria-hidden="true">🐱</span>
+              <span class="tile-name">Walking Cat</span>
+            </button>
+            <button type="button" class="style-tile" data-style="shiba" data-label="Happy Shiba" role="radio" aria-checked="false">
+              <span class="tile-ico" aria-hidden="true">🐶</span>
+              <span class="tile-name">Happy Shiba</span>
+            </button>
+            <button type="button" class="style-tile" data-style="ghost" data-label="Floating Ghost" role="radio" aria-checked="false">
+              <span class="tile-ico" aria-hidden="true">👻</span>
+              <span class="tile-name">Ghost</span>
+            </button>
+            <button type="button" class="style-tile" data-style="rocket" data-label="Rocket Launch" role="radio" aria-checked="false">
+              <span class="tile-ico" aria-hidden="true">🚀</span>
+              <span class="tile-name">Rocket</span>
+            </button>
+            <button type="button" class="style-tile" data-style="ufo" data-label="UFO Beam" role="radio" aria-checked="false">
+              <span class="tile-ico" aria-hidden="true">🛸</span>
+              <span class="tile-name">UFO Beam</span>
+            </button>
+            <button type="button" class="style-tile" data-style="vinyl" data-label="Vinyl Spin" role="radio" aria-checked="false">
+              <span class="tile-ico" aria-hidden="true">💿</span>
+              <span class="tile-name">Vinyl Spin</span>
+            </button>
+            <button type="button" class="style-tile" data-style="paperplane" data-label="Paper Plane" role="radio" aria-checked="false">
+              <span class="tile-ico" aria-hidden="true">✈️</span>
+              <span class="tile-name">Paper Plane</span>
+            </button>
+            <button type="button" class="style-tile" data-style="cartoon" data-label="Comic Pop" role="radio" aria-checked="false">
+              <span class="tile-ico" aria-hidden="true">💥</span>
+              <span class="tile-name">Comic Pop</span>
+            </button>
+            <button type="button" class="style-tile" data-style="emoji" data-label="Emoji Burst" role="radio" aria-checked="false">
+              <span class="tile-ico" aria-hidden="true">🎉</span>
+              <span class="tile-name">Emoji Burst</span>
+            </button>
+            <button type="button" class="style-tile" data-style="arcade" data-label="8-Bit Quest" role="radio" aria-checked="false">
+              <span class="tile-ico" aria-hidden="true">👾</span>
+              <span class="tile-name">8-Bit Quest</span>
+            </button>
+            <button type="button" class="style-tile" data-style="matrix" data-label="Matrix Terminal" role="radio" aria-checked="false">
+              <span class="tile-ico" aria-hidden="true">🟩</span>
+              <span class="tile-name">Matrix</span>
+            </button>
+            <button type="button" class="style-tile" data-style="cyber" data-label="Sci-Fi Holo" role="radio" aria-checked="false">
+              <span class="tile-ico" aria-hidden="true">⚡</span>
+              <span class="tile-name">Sci-Fi Holo</span>
+            </button>
+          </div>
         </div>
-        <input type="range" id="volumeSlider" min="5" max="100" value="85" class="fader-input">
-      </div>
 
-      <div class="section-bar section-bar-spaced">
-        <h2 class="section-heading">Recent completions</h2>
-        <button id="clearHistoryBtn" class="ghost-action">Clear</button>
-      </div>
+        <!-- Trigger Switches -->
+        <div class="trigger-list">
+          <label class="trigger-row">
+            <div class="trigger-copy">
+              <span class="trigger-name">Browser-wide banner</span>
+              <span class="trigger-sub">Float completion alert over any active tab</span>
+            </div>
+            <span class="switch">
+              <input type="checkbox" id="inPageTopBannerToggle" checked>
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+            </span>
+          </label>
 
-      <div id="recentHistoryList" class="log-table" role="list">
-        <!-- Populated dynamically with recent completed responses -->
-      </div>
-    </main>
+          <label class="trigger-row">
+            <div class="trigger-copy">
+              <span class="trigger-name">Completion chime</span>
+              <span class="trigger-sub">Play the studio tone assigned per model</span>
+            </div>
+            <span class="switch">
+              <input type="checkbox" id="soundEnabledToggle" checked>
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+            </span>
+          </label>
 
-    <!-- VIEW 2: Trigger Conditions (No Test Button) -->
-    <main class="view" id="view-alerts" role="tabpanel">
-      <div class="section-bar">
-        <h2 class="section-heading">Trigger conditions</h2>
-      </div>
+          <label class="trigger-row">
+            <div class="trigger-copy">
+              <div class="trigger-head">
+                <span class="trigger-name">Native OS notification</span>
+                <span class="pro-mark">PRO</span>
+                <button type="button" id="testOsNotifBtn" class="mini-action-btn" title="Send a test OS notification">Test</button>
+              </div>
+              <span class="trigger-sub" id="osNotifDetailText">Windows &amp; macOS desktop alert with 1-click jump</span>
+            </div>
+            <span class="switch">
+              <input type="checkbox" id="desktopNotificationToggle" checked>
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+            </span>
+          </label>
 
-      <div class="rule-stack">
-        <label class="rule-row">
-          <div class="rule-copy">
-            <span class="rule-title">Top-bar notification banner (Whole browser)</span>
-            <span class="rule-desc">Shows the completion banner at the top of whichever browser tab you are currently viewing</span>
+          <label class="trigger-row">
+            <div class="trigger-copy">
+              <span class="trigger-name">Flashing tab title</span>
+              <span class="trigger-sub">Pulse [Ready] on background AI tabs</span>
+            </div>
+            <span class="switch">
+              <input type="checkbox" id="titleBadgeAlertToggle" checked>
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+            </span>
+          </label>
+
+          <label class="trigger-row">
+            <div class="trigger-copy">
+              <span class="trigger-name">Background tabs only</span>
+              <span class="trigger-sub">Stay quiet while viewing that AI chat</span>
+            </div>
+            <span class="switch">
+              <input type="checkbox" id="onlyWhenUnfocusedToggle">
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+            </span>
+          </label>
+        </div>
+      </main>
+
+      <!-- VIEW 3: FOUNDING EARLY ACCESS PASS -->
+      <main class="view" id="view-pro" role="tabpanel">
+        <div class="pass-hero">
+          <div class="pass-kicker-row">
+            <span class="pass-kicker">FOUNDING EARLY ACCESS</span>
+            <span class="pass-live-chip is-pro" id="proCurrentStatusChip">Active</span>
           </div>
-          <input type="checkbox" id="inPageTopBannerToggle" class="rule-check" checked>
-        </label>
+          <h1 class="pass-title" id="proHeadlineText">DoneDing Pro</h1>
+          <p class="pass-copy">Every Pro feature is unlocked free for early supporters and synced automatically to your Chrome profile.</p>
 
-        <label class="rule-row">
-          <div class="rule-copy">
-            <span class="rule-title">Play completion sound</span>
-            <span class="rule-desc">Plays the sound assigned to each AI tab in Open Sessions (independent of visual banners)</span>
+          <div class="pass-price-strip">
+            <div class="price-col">
+              <span class="price-big">$0</span>
+              <span class="price-cap">Your founding rate</span>
+            </div>
+            <div class="price-divider" aria-hidden="true"></div>
+            <div class="price-col price-col-right">
+              <span class="price-launch">$2.99/mo · $19.99 once</span>
+              <span class="price-cap">Public launch pricing</span>
+            </div>
           </div>
-          <input type="checkbox" id="soundEnabledToggle" class="rule-check" checked>
-        </label>
+        </div>
 
-        <label class="rule-row">
-          <div class="rule-copy">
-            <span class="rule-title">Computer system notification (OS Banner)</span>
-            <span class="rule-desc">Sends a native Windows / macOS notification banner when any checked AI chat finishes</span>
+        <div class="perk-grid">
+          <div class="perk-cell">
+            <span class="perk-num">∞</span>
+            <strong class="perk-head">Parallel Tabs</strong>
+            <span class="perk-desc">Monitor every AI chat simultaneously</span>
           </div>
-          <input type="checkbox" id="desktopNotificationToggle" class="rule-check" checked>
-        </label>
-
-        <label class="rule-row">
-          <div class="rule-copy">
-            <span class="rule-title">Background tabs only</span>
-            <span class="rule-desc">Only trigger alerts when you are working in another tab or window</span>
+          <div class="perk-cell">
+            <span class="perk-num">10</span>
+            <strong class="perk-head">Studio Chimes</strong>
+            <span class="perk-desc">Assign unique tones per tab or model</span>
           </div>
-          <input type="checkbox" id="onlyWhenUnfocusedToggle" class="rule-check">
-        </label>
-      </div>
-    </main>
+          <div class="perk-cell">
+            <span class="perk-num">12</span>
+            <strong class="perk-head">Animated Banners</strong>
+            <span class="perk-desc">Cat, Shiba, UFO, Rocket, Matrix &amp; more</span>
+          </div>
+          <div class="perk-cell">
+            <span class="perk-num">OS</span>
+            <strong class="perk-head">Native Alerts</strong>
+            <span class="perk-desc">Desktop notifications with 1-click focus</span>
+          </div>
+        </div>
 
-    <!-- Bottom Status Strip -->
-    <footer class="bottombar">
-      <span id="footerStatusText">DoneDing active across 27 AI sites</span>
-      <span class="tabular-metric" id="footerCompletionsCount">0 completed</span>
-    </footer>
+        <p class="pass-footnote">No card required · Single-tab alerts &amp; Apple Island stay free forever.</p>
+      </main>
+    </div>
   </div>
 
   <script src="sound_engine.js"></script>

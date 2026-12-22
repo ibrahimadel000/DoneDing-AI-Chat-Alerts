@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <!-- DoneDing Master Brand Mark — Braun / Teenage Engineering Studio Instrument -->
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#151513"/>
+  <rect x="5" y="5" width="118" height="118" rx="27" stroke="#F5F4F0" stroke-opacity="0.12" stroke-width="2"/>
+
+  <!-- Geometric Architectural Bell Dome -->
+  <path d="M64 30C47.43 30 34 43.43 34 60V76L27.5 84.5C25.8 86.7 27.35 90 30.15 90H97.85C100.65 90 102.2 86.7 100.5 84.5L94 76V60C94 43.43 80.57 30 64 30Z" fill="#F5F4F0"/>
+
+  <!-- Signal Orange Clapper Dot (The "Ding" Strike) -->
+  <circle cx="64" cy="100" r="9.5" fill="#FF5722"/>
+
+  <!-- Minimal Acoustic Chime Arcs (Top-Right) -->
+  <path d="M89 29C95.8 33.2 100.8 39.8 103 47.6" stroke="#FF5722" stroke-width="6.5" stroke-linecap="round"/>
+  <path d="M97 21C106.2 26.8 112.8 35.6 115.6 46" stroke="#FF5722" stroke-width="5" stroke-linecap="round" stroke-opacity="0.5"/>
+</svg>

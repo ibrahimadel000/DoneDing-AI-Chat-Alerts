@@ -1,4 +1,4 @@
-// DoneDing v8.0 — Single-Voice Web Audio Synthesizer
+// DoneDing v10.1 — Single-Voice Web Audio Synthesizer
 (function(global) {
     'use strict';
 
@@ -11,7 +11,11 @@
         crystal_triad: 'Crystal Triad',
         double_pulse: 'Studio Pulse',
         soft_harp: 'Celestial Harp',
-        gentle_zen: 'Resonant Bowl'
+        gentle_zen: 'Resonant Bowl',
+        soft_glass: 'Soft Glass',
+        woodblock_tap: 'Woodblock Tap',
+        warm_rhodes: 'Warm Rhodes',
+        crisp_ping: 'Crisp Ping'
     };
 
     const PLATFORM_DEFAULT_SOUNDS = {
@@ -85,6 +89,14 @@
         osc2.connect(gain2);
         gain2.connect(destination);
 
+        const cleanupNode = (node) => {
+            const idx = activeNodes.indexOf(node);
+            if (idx !== -1) activeNodes.splice(idx, 1);
+            try { node.disconnect(); } catch (e) {}
+        };
+        osc1.onended = () => { cleanupNode(osc1); try { gain1.disconnect(); } catch (e) {} };
+        osc2.onended = () => { cleanupNode(osc2); try { gain2.disconnect(); } catch (e) {} };
+
         osc1.start(startTime);
         osc2.start(startTime);
         osc1.stop(startTime + duration + 0.02);
@@ -136,6 +148,20 @@
             } else if (preset === 'double_pulse') {
                 scheduleNote(ctx, filter, 880.00, 0.00, 0.18, baseGain, 2.5, 'sine');
                 scheduleNote(ctx, filter, 1318.51, 0.14, 0.36, baseGain, 2.5, 'sine');
+            } else if (preset === 'soft_glass') {
+                scheduleNote(ctx, filter, 1318.51, 0.00, 0.42, baseGain * 0.85, 2.0, 'sine');
+                scheduleNote(ctx, filter, 1975.53, 0.02, 0.28, baseGain * 0.38, 1.5, 'sine');
+            } else if (preset === 'woodblock_tap') {
+                scheduleNote(ctx, filter, 680.00, 0.00, 0.095, baseGain * 1.15, 2.35, 'triangle');
+                scheduleNote(ctx, filter, 860.00, 0.105, 0.115, baseGain * 1.1, 2.35, 'triangle');
+            } else if (preset === 'warm_rhodes') {
+                scheduleNote(ctx, filter, 329.63, 0.00, 0.68, baseGain * 0.82, 2.0, 'triangle');
+                scheduleNote(ctx, filter, 415.30, 0.03, 0.65, baseGain * 0.72, 2.0, 'sine');
+                scheduleNote(ctx, filter, 493.88, 0.06, 0.62, baseGain * 0.72, 2.0, 'sine');
+                scheduleNote(ctx, filter, 622.25, 0.09, 0.72, baseGain * 0.78, 2.0, 'sine');
+            } else if (preset === 'crisp_ping') {
+                scheduleNote(ctx, filter, 1046.50, 0.00, 0.12, baseGain * 0.95, 2.0, 'sine');
+                scheduleNote(ctx, filter, 1567.98, 0.075, 0.22, baseGain * 0.90, 2.0, 'sine');
             } else {
                 scheduleNote(ctx, filter, 739.99, 0.00, 0.55, baseGain, 2.75, 'sine');
                 scheduleNote(ctx, filter, 987.77, 0.14, 0.60, baseGain, 2.75, 'sine');

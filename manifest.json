@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "DoneDing",
-  "version": "8.1.0",
-  "description": "Browser-wide top-bar completion banner, per-session distinct chimes, and system notifications for all AI chat websites.",
+  "name": "DoneDing \u2014 AI Chat Sound & Completion Notifier",
+  "short_name": "DoneDing",
+  "version": "10.1.0",
+  "description": "Plays a chime and shows a browser-wide top-bar alert when ChatGPT, Claude, Gemini, Notion AI, DeepSeek, or Perplexity finishes.",
   "permissions": [
     "storage",
     "notifications",

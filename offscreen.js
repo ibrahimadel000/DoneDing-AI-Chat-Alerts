@@ -1,4 +1,3 @@
-// Strictly handle only messages with target === 'offscreen'
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (!message || message.target !== 'offscreen') {
         return false;

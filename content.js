@@ -1,4 +1,4 @@
-// DoneDing v8.0 — Content Script for 27 AI Chat Platforms
+// DoneDing v10.0 — Content Script for 27 AI Chat Platforms (with v8.3 Notion AI Chat Detector)
 (function() {
     'use strict';
 
@@ -9,6 +9,8 @@
     let mutationObserver = null;
     let titleFlashTimer = null;
     let stopDebounceTimer = null;
+    let evalThrottleTimer = null;
+    const cleanupCallbacks = [];
 
     window.addEventListener('__doneding_cleanup__', () => {
         isActiveInstance = false;
@@ -16,6 +18,11 @@
         if (mutationObserver) mutationObserver.disconnect();
         if (titleFlashTimer) clearInterval(titleFlashTimer);
         if (stopDebounceTimer) clearTimeout(stopDebounceTimer);
+        if (evalThrottleTimer) clearTimeout(evalThrottleTimer);
+        while (cleanupCallbacks.length > 0) {
+            const fn = cleanupCallbacks.pop();
+            try { fn(); } catch (e) {}
+        }
     }, { once: true });
 
     function isElementVisible(el) {
@@ -87,8 +94,6 @@
         return Boolean(stopBtn && isElementVisible(stopBtn));
     }
 
-    // --- Notion AI Chat Detector (v8.3) ---
-    // Tracks the AI Chat Composer Send->Stop button transformation & active AI status without premature timeouts!
     const notionIdleSvgByComposer = new WeakMap();
 
     function isInsideNotionSettings(el) {
@@ -99,14 +104,13 @@
         const dialog = el.closest('[role="dialog"]');
         if (dialog) {
             const txt = (dialog.textContent || '').slice(0, 400);
-            if (/(My account|My settings|My notifications|Workspace settings|Billing|Upgrade plan|Security & data|Connections)/i.test(txt)) {
+            if (/\b(My account|My settings|My notifications|Workspace settings|Billing|Upgrade plan|Security & data|Connections)\b/i.test(txt)) {
                 return true;
             }
         }
         return false;
     }
 
-    // Find all open Notion AI Chat composer boxes (outside .notion-page-content & Settings)
     function getNotionAIChatContainers() {
         const containers = [];
         const inputs = document.querySelectorAll('[contenteditable="true"], textarea, [role="textbox"]');
@@ -118,7 +122,6 @@
             const rect = inp.getBoundingClientRect();
             if (rect.width < 90 || rect.height > 320) continue;
 
-            // Walk up to find the compact composer container (height <= 260px) that holds both the input and its submit/stop button
             let composerBox = inp.parentElement;
             for (let i = 0; i < 6 && composerBox && composerBox !== document.body; i++) {
                 const r = composerBox.getBoundingClientRect();
@@ -135,7 +138,6 @@
         return containers;
     }
 
-    // Find the primary Send/Stop action button (bottom-right button with an SVG) inside a Notion AI Chat composer box
     function getComposerPrimaryButton(composerBox) {
         const btns = Array.from(composerBox.querySelectorAll('button, [role="button"]')).filter(b => {
             if (!isElementVisible(b)) return false;
@@ -143,7 +145,6 @@
             return r.width >= 18 && r.width <= 52 && r.height >= 18 && r.height <= 52 && Boolean(b.querySelector('svg'));
         });
         if (btns.length === 0) return null;
-        // Pick the rightmost button in the bottom half of the composer box
         btns.sort((a, b) => {
             const ra = a.getBoundingClientRect();
             const rb = b.getBoundingClientRect();
@@ -161,9 +162,9 @@
         return false;
     }
 
-    // Record the Send button's SVG when the user is typing (before pressing Enter) or when the button is idle/disabled
     if (location.hostname.includes('notion')) {
-        window.addEventListener('input', () => {
+        const onNotionInput = () => {
+            if (!isActiveInstance) return;
             const chatContainers = getNotionAIChatContainers();
             for (const c of chatContainers) {
                 const txt = (c.input.textContent || c.input.value || '').trim();
@@ -175,11 +176,12 @@
                     }
                 }
             }
-        }, true);
+        };
+        window.addEventListener('input', onNotionInput, true);
+        cleanupCallbacks.push(() => window.removeEventListener('input', onNotionInput, true));
     }
 
     function checkNotionGenerating() {
-        // 1. Check explicit Stop / Cancel buttons anywhere outside Settings
         const clickable = document.querySelectorAll(
             'button, [role="button"], [data-testid*="stop" i], [aria-label*="stop" i]'
         );
@@ -209,19 +211,17 @@
             }
         }
 
-        // 2. Check for active Notion AI status text ("Thinking...", "Writing...", "Generating...", "Searching...", "Reading...", "Esc to stop")
         const overlaysAndPanels = document.querySelectorAll(
             '.notion-overlay-container, [class*="notion-ai" i], [class*="ai-panel" i], [class*="ai-chat" i], aside, [role="complementary"], [role="dialog"]'
         );
         for (const container of overlaysAndPanels) {
             if (!isElementVisible(container) || isInsideNotionSettings(container)) continue;
             const text = container.textContent || '';
-            if (/(Stop generating|Esc to stop|Writing\.{2,3}|Thinking\.{2,3}|Generating\.{2,3}|Searching\.{2,3}|Reading\.{2,3}|Analyzing\.{2,3})/i.test(text)) {
+            if (/\b(Stop generating|Esc to stop|Writing\.{2,3}|Thinking\.{2,3}|Generating\.{2,3}|Searching\.{2,3}|Reading\.{2,3}|Analyzing\.{2,3})/i.test(text)) {
                 return true;
             }
         }
 
-        // 3. Check the Notion AI Chat Composer's primary Send/Stop button
         const chatContainers = getNotionAIChatContainers();
         for (const c of chatContainers) {
             const primaryBtn = getComposerPrimaryButton(c.composerBox);
@@ -232,29 +232,23 @@
             const inputTxt = (c.input.textContent || c.input.value || '').trim();
             const isDisabled = isButtonDisabledOrDimmed(primaryBtn);
 
-            // If the button is currently disabled/dimmed (idle with empty input), snapshot its SVG as the idle Send icon
             if (isDisabled && !notionIdleSvgByComposer.has(c.composerBox)) {
                 notionIdleSvgByComposer.set(c.composerBox, svg.innerHTML);
             }
 
-            // Check A: Does the SVG inside the composer button have a <rect> stop square?
             const rects = svg.querySelectorAll('rect');
             const paths = svg.querySelectorAll('path');
             if (rects.length === 1 && paths.length <= 1 && !isDisabled) {
                 return true;
             }
 
-            // Check B: Did the composer's primary button SVG change from its recorded idle Send SVG while remaining enabled?
             const idleSvg = notionIdleSvgByComposer.get(c.composerBox);
             if (idleSvg && svg.innerHTML !== idleSvg && !isDisabled) {
                 return true;
             }
 
-            // Check C: If the chat input box was just cleared (inputTxt === '') yet the primary submit button is STILL enabled/active,
-            // it means the button is currently acting as the Stop button during generation!
             if (inputTxt.length === 0 && !isDisabled) {
                 const aria = (primaryBtn.getAttribute('aria-label') || '').toLowerCase();
-                // Make sure it's not a voice/microphone or attachment button
                 if (!aria.includes('voice') && !aria.includes('audio') && !aria.includes('attach') && !aria.includes('add')) {
                     return true;
                 }
@@ -275,8 +269,20 @@
         return false;
     }
 
+    const NON_AI_STOP_RE = /\b(stop sharing|stop recording|stop video|stop audio|stop server|stop preview|stop playing|stop cast|stop screen|stop playback|stop timer)\b/i;
+
+    function isLikelyNonAIStopButton(el) {
+        if (!el) return false;
+        const combined = (
+            (el.getAttribute('aria-label') || '') + ' ' +
+            (el.getAttribute('title') || '') + ' ' +
+            (el.textContent || '')
+        ).trim();
+        return NON_AI_STOP_RE.test(combined);
+    }
+
     function checkGenericAIGenerating() {
-        const stopBtn = document.querySelector(
+        const stopBtns = document.querySelectorAll(
             'button[aria-label*="Stop" i], ' +
             'button[data-testid*="stop" i], ' +
             'button[title*="Stop" i], ' +
@@ -287,11 +293,15 @@
             'button[aria-label*="Arrêter" i], ' +
             'button[aria-label*="Detener" i]'
         );
-        if (stopBtn && isElementVisible(stopBtn)) return true;
+        for (const stopBtn of stopBtns) {
+            if (isElementVisible(stopBtn) && !isLikelyNonAIStopButton(stopBtn)) {
+                return true;
+            }
+        }
 
         const buttons = document.querySelectorAll('button, [role="button"]');
         for (const btn of buttons) {
-            if (!isElementVisible(btn)) continue;
+            if (!isElementVisible(btn) || isLikelyNonAIStopButton(btn)) continue;
             const text = (btn.textContent || '').trim().toLowerCase();
             if (
                 text === 'stop' ||
@@ -316,12 +326,12 @@
         { id: 'deepseek', match: h => h.includes('deepseek.com'), name: 'DeepSeek', color: '#3B82F6', check: checkDeepSeekGenerating },
         { id: 'perplexity', match: h => h.includes('perplexity.ai'), name: 'Perplexity', color: '#20B2AA', check: checkGenericAIGenerating },
         { id: 'copilot', match: h => h.includes('copilot.microsoft.com') || h.includes('m365.cloud.microsoft'), name: 'Copilot', color: '#D97706', check: checkGenericAIGenerating },
-        { id: 'grok', match: h => h.includes('grok.com') || h.includes('x.com'), name: 'Grok', color: '#E11D48', check: checkGenericAIGenerating },
+        { id: 'grok', match: (h, path) => h.includes('grok.com') || (h.includes('x.com') && path.startsWith('/i/grok')), name: 'Grok', color: '#E11D48', check: checkGenericAIGenerating },
         { id: 'poe', match: h => h.includes('poe.com'), name: 'Poe', color: '#C084FC', check: checkGenericAIGenerating },
         { id: 'mistral', match: h => h.includes('mistral.ai'), name: 'Mistral Le Chat', color: '#EA580C', check: checkGenericAIGenerating },
         { id: 'qwen', match: h => h.includes('qwen.ai') || h.includes('qwenlm.ai'), name: 'Qwen Chat', color: '#0284C7', check: checkGenericAIGenerating },
         { id: 'kimi', match: h => h.includes('moonshot.cn') || h.includes('kimi.ai'), name: 'Kimi AI', color: '#0D9488', check: checkGenericAIGenerating },
-        { id: 'huggingchat', match: h => h.includes('huggingface.co'), name: 'HuggingChat', color: '#CA8A04', check: checkGenericAIGenerating },
+        { id: 'huggingchat', match: (h, path) => h.includes('huggingface.co') && path.startsWith('/chat'), name: 'HuggingChat', color: '#CA8A04', check: checkGenericAIGenerating },
         { id: 'meta', match: h => h.includes('meta.ai'), name: 'Meta AI', color: '#2563EB', check: checkGenericAIGenerating },
         { id: 'phind', match: h => h.includes('phind.com'), name: 'Phind', color: '#16A34A', check: checkGenericAIGenerating },
         { id: 'you', match: h => h.includes('you.com'), name: 'You.com', color: '#0284C7', check: checkGenericAIGenerating },
@@ -338,18 +348,21 @@
 
     function getPlatformInfo() {
         const host = location.hostname.toLowerCase();
+        const path = (location.pathname || '').toLowerCase();
         for (const p of PLATFORM_CATALOG) {
-            if (p.match(host)) return p;
+            if (p.match(host, path)) return p;
         }
-        return { id: 'generic', name: 'AI Chat', color: '#E55A2B', check: checkGenericAIGenerating };
+        return null;
     }
 
     function getCleanTabTitle() {
-        return (document.title || '').replace(/^\[Ready\]\s*/, '').replace(/^🔔\s*(\[Done\]\s*)?/, '').trim() || getPlatformInfo().name;
+        const platform = getPlatformInfo();
+        return (document.title || '').replace(/^\[Ready\]\s*/, '').replace(/^🔔\s*(\[Done\]\s*)?/, '').trim() || (platform ? platform.name : 'AI Chat');
     }
 
     function checkIsGenerating() {
-        return getPlatformInfo().check();
+        const platform = getPlatformInfo();
+        return platform ? platform.check() : false;
     }
 
     let originalTitle = null;
@@ -380,9 +393,14 @@
         syncStateWithBackground(false, true);
     }
 
-    window.addEventListener('focus', clearTitleAlert);
-    document.addEventListener('visibilitychange', () => {
+    const onVisibilityChange = () => {
         if (!document.hidden) clearTitleAlert();
+    };
+    window.addEventListener('focus', clearTitleAlert);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    cleanupCallbacks.push(() => {
+        window.removeEventListener('focus', clearTitleAlert);
+        document.removeEventListener('visibilitychange', onVisibilityChange);
     });
 
     let isGenerating = false;
@@ -392,6 +410,7 @@
         if (!isActiveInstance) return;
         if (typeof chrome === 'undefined' || !chrome.runtime || !chrome.runtime.sendMessage) return;
         const platform = getPlatformInfo();
+        if (!platform) return;
         try {
             chrome.runtime.sendMessage({
                 type: 'TAB_STATE_SYNC',
@@ -409,8 +428,9 @@
 
     function onGenerationComplete(elapsedMs) {
         if (!isActiveInstance) return;
-        const tabFocused = document.hasFocus() && !document.hidden;
         const platform = getPlatformInfo();
+        if (!platform) return;
+        const tabFocused = document.hasFocus() && !document.hidden;
 
         if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.sendMessage) {
             try {
@@ -426,16 +446,37 @@
                 }, (resp) => {
                     if (chrome.runtime.lastError || !resp || resp.muted) return;
 
-                    // Only play backup audio if soundEnabled is true AND central offscreen audio didn't play
                     if (resp.soundEnabled && !resp.played && window.AIChimeAudio && resp.soundPreset) {
                         window.AIChimeAudio.playChime(resp.soundPreset, resp.volume ?? 0.85);
                     }
 
-                    triggerTitleAlert();
+                    if (resp.titleBadgeAlert !== false) {
+                        triggerTitleAlert();
+                    }
                 });
             } catch (e) {}
         }
     }
+
+    let userCancelledAt = 0;
+
+    const onPointerDown = (e) => {
+        if (!isActiveInstance || !isGenerating) return;
+        const target = e.target && e.target.closest ? e.target.closest('button, [role="button"], stop-button') : null;
+        if (!target) return;
+        const meta = (
+            (target.getAttribute('aria-label') || '') + ' ' +
+            (target.getAttribute('title') || '') + ' ' +
+            (target.getAttribute('data-testid') || '') + ' ' +
+            (target.getAttribute('data-test-id') || '') + ' ' +
+            (target.textContent || '')
+        ).toLowerCase();
+        if (target.tagName === 'STOP-BUTTON' || meta.includes('stop') || meta.includes('إيقاف') || meta.includes('arrêter') || meta.includes('detener')) {
+            userCancelledAt = Date.now();
+        }
+    };
+    window.addEventListener('pointerdown', onPointerDown, true);
+    cleanupCallbacks.push(() => window.removeEventListener('pointerdown', onPointerDown, true));
 
     function evaluateState() {
         if (!isActiveInstance) return;
@@ -449,6 +490,7 @@
             if (!isGenerating) {
                 isGenerating = true;
                 generationStartTime = Date.now();
+                userCancelledAt = 0;
                 clearTitleAlert();
                 syncStateWithBackground(true, true);
             }
@@ -458,9 +500,10 @@
                 if (!isActiveInstance || checkIsGenerating()) return;
 
                 const elapsed = Date.now() - generationStartTime;
+                const wasManualCancel = userCancelledAt > 0 && (Date.now() - userCancelledAt) < 2500;
                 isGenerating = false;
 
-                if (elapsed >= 500) {
+                if (elapsed >= 500 && !wasManualCancel) {
                     onGenerationComplete(elapsed);
                 } else {
                     syncStateWithBackground(false);
@@ -469,11 +512,23 @@
         }
     }
 
+    function scheduleEvaluate() {
+        if (!isActiveInstance || evalThrottleTimer) return;
+        evalThrottleTimer = setTimeout(() => {
+            evalThrottleTimer = null;
+            evaluateState();
+        }, 150);
+    }
+
     setTimeout(() => syncStateWithBackground(checkIsGenerating()), 150);
 
     let lastSentTitle = '';
     pollIntervalId = setInterval(() => {
         if (!isActiveInstance) return;
+        if (!getPlatformInfo()) {
+            isGenerating = false;
+            return;
+        }
         evaluateState();
         const curTitle = getCleanTabTitle();
         if (curTitle !== lastSentTitle) {
@@ -482,14 +537,23 @@
         }
     }, 650);
 
-    mutationObserver = new MutationObserver(evaluateState);
-    mutationObserver.observe(document.documentElement, { childList: true, subtree: true, attributes: true });
+    mutationObserver = new MutationObserver(scheduleEvaluate);
+    mutationObserver.observe(document.documentElement, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['aria-label', 'disabled', 'aria-disabled', 'data-is-streaming', 'data-testid', 'data-test-id', 'class', 'style']
+    });
 
     if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.onMessage) {
-        chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+        const onRuntimeMessage = (msg, sender, sendResponse) => {
             if (!isActiveInstance) return false;
             if (msg && msg.type === 'GET_TAB_STATUS') {
                 const platform = getPlatformInfo();
+                if (!platform) {
+                    sendResponse({ supported: false });
+                    return false;
+                }
                 sendResponse({
                     supported: true,
                     platformId: platform.id,
@@ -503,6 +567,8 @@
                 return false;
             }
             return false;
-        });
+        };
+        chrome.runtime.onMessage.addListener(onRuntimeMessage);
+        cleanupCallbacks.push(() => chrome.runtime.onMessage.removeListener(onRuntimeMessage));
     }
 })();

@@ -1,27 +1,27 @@
-﻿# Privacy Policy for DoneDing
+# Privacy Policy for DoneDing
 
-**Last Updated:** November 2026
+**Last Updated:** December 2026
 
 DoneDing ("the Extension") is committed to protecting your privacy. This Privacy Policy outlines our data handling practices.
 
 ### 1. Information Collection and Storage
 DoneDing does **not** collect, store, sell, or transmit any personally identifiable information, browsing history, or AI chat content.
 
-* **Local Storage:** The Extension uses local browser storage (`chrome.storage.local`) solely to save your preferences directly on your device, including:
-  * Sound chime selections and volume levels
-  * Notification toggles (desktop banners, top-bar alerts)
-  * Enable/disable preferences for individual supported AI services
-* **Chat Content:** The Extension monitors the generation state of responses locally within your browser tab to detect when generation stops. It does not inspect, read, log, or extract the contents of your prompts or conversations.
+* **Browser Storage (`chrome.storage.sync`, `chrome.storage.session`, `chrome.storage.local`):** The Extension uses Chrome's built-in storage APIs solely to save your preferences and transient session state, including:
+  * Sound chime selections, volume level, and theme preference
+  * Notification toggles (browser-wide top banner, acoustic chime, native OS notifications, flashing tab title, background-only mode)
+  * Per-session mute preferences, local completion counters, and license/trial status
+* **Chat Content:** The Extension observes only UI generation state indicators (such as a Stop/Generate button) locally within supported AI tabs to detect when a response finishes. It never reads, logs, transmits, or extracts your prompts or conversations.
 
 ### 2. Permissions Used
-* **storage:** Saves user configuration preferences locally on your machine.
-* **notifications:** Displays an optional native desktop alert when an AI prompt finishes generating.
-* **offscreen:** Hosts an offscreen audio document to synthesize and play completion alert sounds in the background.
-* **tabs:** Determines whether the AI chat tab is focused or running in the background.
-* **host_permissions:** Restricted to supported AI web chat services (e.g., chatgpt.com, claude.ai, gemini.google.com) to observe response generation state.
+* **`storage`:** Saves your settings, theme, sound mappings, and license status across your Chrome profile.
+* **`notifications`:** Displays an optional native Windows/macOS desktop alert when an AI response finishes.
+* **`offscreen`:** Hosts an offscreen Web Audio synthesizer document to play completion chimes reliably in the background.
+* **`tabs`:** Identifies open supported AI chat tabs, tracks unread completion badges, and focuses the finished AI tab when you click an alert.
+* **`scripting` & `<all_urls>` host permission:** Used **exclusively** to inject DoneDing's optional, self-contained Shadow-DOM floating completion banner at the top of whichever browser tab you are currently viewing so you see when a background AI response finishes without switching tabs. DoneDing does not read, scrape, modify, or transmit any content from non-AI websites.
 
 ### 3. Third-Party Services
-DoneDing does not use remote code execution, third-party trackers, analytics, or advertising networks.
+DoneDing does not use remote code execution, third-party trackers, analytics, or advertising networks. If you purchase a DoneDing Pro license, payment processing and license key verification are handled securely through our payment provider.
 
 ### 4. Contact
 For questions regarding this privacy policy, open an issue on the project GitHub repository:  
