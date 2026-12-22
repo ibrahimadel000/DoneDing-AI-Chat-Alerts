@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="236" height="44" viewBox="0 0 236 44" role="img" aria-label="Chrome Web Store Coming Soon">
+  <rect width="236" height="44" rx="10" fill="#151513"/>
+  <rect x="1" y="1" width="234" height="42" rx="9" fill="none" stroke="#F5F4F0" stroke-opacity="0.2"/>
+  <circle cx="26" cy="22" r="9.5" fill="none" stroke="#F5F4F0" stroke-width="1.8"/>
+  <circle cx="26" cy="22" r="3.5" fill="#22C55E"/>
+  <text x="46" y="19" fill="#F5F4F0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="800">Chrome Web Store</text>
+  <text x="46" y="32.5" fill="#8C8980" font-family="ui-monospace, Consolas, monospace" font-size="9.5" font-weight="600">COMING SOON · INSTALL FROM SOURCE</text>
+</svg>

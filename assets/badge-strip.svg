@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="34" viewBox="0 0 760 34" role="img" aria-label="Manifest V3, Version 10.1.0, 27 AI Sites, 10 Chimes, 13 Banners, Early Access">
+  <g font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700">
+    <rect x="0" y="2" width="120" height="30" rx="7" fill="#151513" stroke="#F5F4F0" stroke-opacity="0.16"/>
+    <text x="16" y="21" fill="#F5F4F0">MANIFEST V3</text>
+
+    <rect x="128" y="2" width="96" height="30" rx="7" fill="#FF5722"/>
+    <text x="148" y="21" fill="#FFFFFF">V10.1.0</text>
+
+    <rect x="232" y="2" width="122" height="30" rx="7" fill="#151513" stroke="#F5F4F0" stroke-opacity="0.16"/>
+    <circle cx="248" cy="17" r="3.5" fill="#22C55E"/>
+    <text x="259" y="21" fill="#F5F4F0">27 AI SITES</text>
+
+    <rect x="362" y="2" width="114" height="30" rx="7" fill="#151513" stroke="#F5F4F0" stroke-opacity="0.16"/>
+    <text x="379" y="21" fill="#F5F4F0">10 CHIMES</text>
+
+    <rect x="484" y="2" width="122" height="30" rx="7" fill="#151513" stroke="#F5F4F0" stroke-opacity="0.16"/>
+    <text x="500" y="21" fill="#F5F4F0">13 BANNERS</text>
+
+    <rect x="614" y="2" width="146" height="30" rx="7" fill="#151513" stroke="#FF5722" stroke-opacity="0.6"/>
+    <text x="630" y="21" fill="#FF5722">EARLY ACCESS</text>
+  </g>
+</svg>

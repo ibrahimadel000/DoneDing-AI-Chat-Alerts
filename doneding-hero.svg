@@ -1,140 +1,207 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1400" height="560" viewBox="0 0 1400 560" role="img" aria-labelledby="title desc">
-  <title id="title">DoneDing — Let AI work. Stay in flow.</title>
-  <desc id="desc">A dark, polished promotional banner showing the DoneDing extension dashboard with active AI sessions and completion alerts.</desc>
+  <title id="title">DoneDing v10.1 — Let AI work. Stay in flow.</title>
+  <desc id="desc">DoneDing v10.1 promotional hero showcasing the Braun and Teenage Engineering inspired Split-Rail Studio Workbench, active AI sessions, Output Gain fader, and browser-wide completion alerts.</desc>
   <defs>
-    <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse">
-      <path d="M64 0H0V64" fill="none" stroke="#242422" stroke-width="1" opacity=".7"/>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#F5F4F0" stroke-opacity="0.04" stroke-width="1"/>
     </pattern>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#131415"/>
-      <stop offset=".58" stop-color="#191918"/>
-      <stop offset="1" stop-color="#171716"/>
-    </linearGradient>
-    <radialGradient id="warmGlow" cx=".76" cy=".45" r=".58">
-      <stop offset="0" stop-color="#d65a2d" stop-opacity=".16"/>
-      <stop offset="1" stop-color="#d65a2d" stop-opacity="0"/>
+    <radialGradient id="signalGlow" cx="72%" cy="46%" r="54%">
+      <stop offset="0%" stop-color="#FF5722" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#FF5722" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#e65b2d"/>
-      <stop offset="1" stop-color="#f49b49"/>
-    </linearGradient>
-    <filter id="shadow" x="-15%" y="-15%" width="130%" height="140%">
-      <feGaussianBlur in="SourceAlpha" stdDeviation="12" result="blur"/>
-      <feOffset dy="8" result="offset"/>
-      <feComponentTransfer><feFuncA type="linear" slope=".48"/></feComponentTransfer>
-      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    <filter id="cardShadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#000000" flood-opacity="0.58"/>
+    </filter>
+    <filter id="pillShadow" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000000" flood-opacity="0.5"/>
     </filter>
   </defs>
 
-  <rect width="1400" height="560" fill="url(#bg)"/>
-  <rect width="1400" height="560" fill="url(#warmGlow)"/>
-  <rect width="1400" height="560" fill="url(#grid)"/>
+  <!-- Matte Anodized Charcoal Chassis -->
+  <rect width="1400" height="560" rx="20" fill="#111110"/>
+  <rect width="1400" height="560" rx="20" fill="url(#signalGlow)"/>
+  <rect width="1400" height="560" rx="20" fill="url(#grid)"/>
+  <rect x="1" y="1" width="1398" height="558" rx="19" fill="none" stroke="#F5F4F0" stroke-opacity="0.09" stroke-width="1.5"/>
 
-  <!-- Brand lockup -->
-  <g transform="translate(74 53)">
-    <rect width="46" height="46" rx="12" fill="#1d1d1b" stroke="#48453f"/>
-    <path d="M13 28a10 10 0 0 1 20 0M17 28a6 6 0 0 1 12 0M21 28a2 2 0 0 1 4 0" fill="none" stroke="#f1eee8" stroke-width="2.3" stroke-linecap="round"/>
-    <circle cx="34" cy="11" r="5.5" fill="#e65b2d"/>
+  <!-- Left Column: Brand Lockup & Marketing Copy -->
+  <g transform="translate(68 54)">
+    <!-- New DoneDing Brand Mark -->
+    <rect width="48" height="48" rx="12" fill="#151513" stroke="#F5F4F0" stroke-opacity="0.18" stroke-width="1.4"/>
+    <path d="M24 12.2a9.2 9.2 0 0 0-9.2 9.2v4.8l-2 2.7c-.5.7 0 1.7.9 1.7h20.6c.9 0 1.4-1 .9-1.7l-2-2.7v-4.8A9.2 9.2 0 0 0 24 12.2Z" fill="#F5F4F0"/>
+    <circle cx="24" cy="35" r="3.2" fill="#FF5722"/>
+    <path d="M32.4 11.8c2.6 1.5 4.4 3.9 5.2 6.8" stroke="#FF5722" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M35.5 8.8c3.4 2.1 5.9 5.3 6.9 9.1" stroke="#FF5722" stroke-width="2" stroke-linecap="round" stroke-opacity="0.5"/>
+
+    <text x="64" y="29" fill="#F5F4F0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="27" font-weight="800" letter-spacing="-0.8">DoneDing</text>
+    <circle cx="195" cy="24" r="4.2" fill="#FF5722"/>
+    <text x="65" y="47" fill="#8C8980" font-family="ui-monospace, Consolas, monospace" font-size="11.5" font-weight="700" letter-spacing="1.6">ACOUSTIC AI MONITOR · V10.1</text>
   </g>
-  <text x="134" y="82" fill="#f6f3ed" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="700">DoneDing</text>
-  <text x="135" y="108" fill="#bcb6ac" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" letter-spacing="1.3">AI COMPLETION ALERTS</text>
 
-  <!-- Main headline -->
-  <text x="74" y="224" fill="#f7f4ee" font-family="Arial, Helvetica, sans-serif" font-size="60" font-weight="700" letter-spacing="-1.8">Let AI work.</text>
-  <text x="74" y="293" fill="#f7f4ee" font-family="Arial, Helvetica, sans-serif" font-size="60" font-weight="700" letter-spacing="-1.8">Stay in flow.</text>
-  <text x="76" y="349" fill="#d1ccc3" font-family="Arial, Helvetica, sans-serif" font-size="20">Get an alert when a supported AI chat finishes—</text>
-  <text x="76" y="381" fill="#d1ccc3" font-family="Arial, Helvetica, sans-serif" font-size="20">while you keep working in another tab.</text>
+  <!-- Main Headline -->
+  <text x="68" y="216" fill="#F5F4F0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="60" font-weight="800" letter-spacing="-2.2">Let AI work.</text>
+  <text x="68" y="284" fill="#F5F4F0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="60" font-weight="800" letter-spacing="-2.2">Stay in flow<tspan fill="#FF5722">.</tspan></text>
 
-  <!-- Platform badge -->
-  <rect x="76" y="420" width="246" height="40" rx="20" fill="#2c2721" stroke="#715034"/>
-  <circle cx="96" cy="440" r="4" fill="#f0a956"/>
-  <text x="110" y="445" fill="#f3b872" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" letter-spacing=".45">27 SUPPORTED AI PLATFORMS</text>
-  <path d="M76 504h34" stroke="url(#accent)" stroke-width="4" stroke-linecap="round"/>
-  <text x="76" y="529" fill="#c5bfb4" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700">Sound  ·  Browser banner  ·  Desktop alert</text>
+  <text x="68" y="338" fill="#B3B0A8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="19.5">Studio chimes, 13 animated browser-wide banners, and</text>
+  <text x="68" y="366" fill="#B3B0A8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="19.5">native OS alerts across 27 AI platforms — zero tab babysitting.</text>
 
-  <!-- Extension dashboard panel -->
-  <g filter="url(#shadow)">
-    <rect x="780" y="8" width="600" height="544" rx="19" fill="#171716" stroke="#57544e" stroke-width="2"/>
+  <!-- Spec Pills -->
+  <g transform="translate(68 408)">
+    <rect width="174" height="36" rx="8" fill="#1E1E1B" stroke="#F5F4F0" stroke-opacity="0.14"/>
+    <circle cx="18" cy="18" r="4" fill="#22C55E"/>
+    <text x="32" y="22.5" fill="#F5F4F0" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">27 AI PLATFORMS</text>
+
+    <rect x="186" width="164" height="36" rx="8" fill="#1E1E1B" stroke="#F5F4F0" stroke-opacity="0.14"/>
+    <circle cx="204" cy="18" r="4" fill="#FF5722"/>
+    <text x="218" y="22.5" fill="#F5F4F0" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">13 LIVE BANNERS</text>
+
+    <rect x="362" width="162" height="36" rx="8" fill="#FF5722" fill-opacity="0.14" stroke="#FF5722" stroke-opacity="0.45"/>
+    <text x="380" y="22.5" fill="#FF5722" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">PRO EARLY ACCESS</text>
   </g>
-  <!-- Panel header -->
-  <g transform="translate(800 22)">
-    <rect width="28" height="28" rx="8" fill="#20201e" stroke="#4d4942"/>
-    <path d="M7 18a7 7 0 0 1 14 0M10 18a4 4 0 0 1 8 0" fill="none" stroke="#eeeae3" stroke-width="1.7" stroke-linecap="round"/>
-    <circle cx="22" cy="7" r="3.6" fill="#e65b2d"/>
+
+  <g transform="translate(68 486)">
+    <rect width="36" height="4" rx="2" fill="#FF5722"/>
+    <text x="0" y="28" fill="#8C8980" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="14.5" font-weight="600">10 Studio Chimes  ·  Split-Rail Workbench  ·  Charcoal &amp; Stone Themes</text>
   </g>
-  <text x="838" y="43" fill="#f3f0ea" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700">DoneDing</text>
-  <text x="1249" y="41" fill="#c3bdb3" font-family="Arial, Helvetica, sans-serif" font-size="12">3 open</text>
-  <rect x="1318" y="25" width="38" height="20" rx="10" fill="#e65b2d"/>
-  <circle cx="1345" cy="35" r="7" fill="#fff"/>
 
-  <!-- Completion card -->
-  <rect x="800" y="61" width="560" height="51" rx="9" fill="#28231f" stroke="#674b39"/>
-  <path d="M801 71v31" stroke="#e65b2d" stroke-width="4"/>
-  <text x="815" y="82" fill="#f3f0ea" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700">Claude finished</text>
-  <g transform="translate(816 96)" fill="none" stroke="#e65b2d" stroke-width="2" stroke-linecap="round">
-    <path d="M0 4v3M5 1v9M10 0v11M15 3v5M20 1v9"/>
+  <!-- Floating Apple Island Banner Preview (Top-Right) -->
+  <g transform="translate(866 22)" filter="url(#pillShadow)">
+    <rect width="336" height="44" rx="22" fill="#0B0B0A" stroke="#F5F4F0" stroke-opacity="0.18" stroke-width="1.2"/>
+    <circle cx="24" cy="22" r="9" fill="#22C55E" fill-opacity="0.18"/>
+    <path d="M20 22.3l2.7 2.7 5.3-5.6" fill="none" stroke="#22C55E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="44" y="20" fill="#F5F4F0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="12.5" font-weight="700">Claude finished</text>
+    <text x="44" y="34" fill="#8C8980" font-family="ui-monospace, Consolas, monospace" font-size="10.5">14.2s · Warm Marimba</text>
+    <rect x="254" y="10" width="70" height="24" rx="12" fill="#FF5722"/>
+    <text x="272" y="25.5" fill="#FFFFFF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="11" font-weight="700">Jump ↗</text>
   </g>
-  <text x="843" y="101" fill="#e97843" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700">Crystal Triad</text>
-  <rect x="1290" y="73" width="48" height="20" rx="10" fill="#233529"/>
-  <text x="1302" y="87" fill="#80d598" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700">LIVE</text>
 
-  <!-- Segmented navigation -->
-  <rect x="800" y="122" width="560" height="38" rx="9" fill="#252523"/>
-  <rect x="803" y="125" width="286" height="32" rx="7" fill="#3b3631"/>
-  <text x="818" y="146" fill="#f4f1eb" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700">Open Sessions</text>
-  <text x="1106" y="146" fill="#bcb6ac" font-family="Arial, Helvetica, sans-serif" font-size="13">Trigger Settings</text>
+  <!-- Right Column: Actual v10.1 Split-Rail Studio Workbench Mockup -->
+  <g transform="translate(766 84)" filter="url(#cardShadow)">
+    <rect width="566" height="452" rx="16" fill="#151513" stroke="#F5F4F0" stroke-opacity="0.16" stroke-width="1.5"/>
 
-  <!-- Active AI tabs -->
-  <text x="803" y="188" fill="#f3f0ea" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700">Active AI tabs</text>
-  <text x="1293" y="187" fill="#bcb6ac" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700" letter-spacing=".5">SCAN</text>
-  <path d="M800 200h560" stroke="#403e39"/>
+    <!-- Left Vertical Hardware Rail (68px) -->
+    <path d="M16 0h52v452H16a16 16 0 0 1-16-16V16A16 16 0 0 1 16 0Z" fill="#0D0D0C"/>
+    <line x1="68" y1="0" x2="68" y2="452" stroke="#F5F4F0" stroke-opacity="0.08"/>
 
-  <!-- Session row 1 -->
-  <rect x="805" y="214" width="14" height="14" rx="3" fill="#292d29" stroke="#827c70"/>
-  <path d="m808 221 3 3 5-7" fill="none" stroke="#55c877" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="831" cy="222" r="4.2" fill="#e65b2d"/>
-  <text x="845" y="220" fill="#f4f1eb" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700">ChatGPT</text>
-  <text x="845" y="238" fill="#bcb6ac" font-family="Arial, Helvetica, sans-serif" font-size="11">Summarize the quarterly report</text>
-  <rect x="1182" y="212" width="49" height="19" rx="9.5" fill="#213529"/>
-  <text x="1191" y="225" fill="#56cf7a" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700">READY</text>
-  <rect x="1250" y="210" width="110" height="28" rx="7" fill="#2a2926" stroke="#5b5851"/>
-  <text x="1262" y="228" fill="#f1eee8" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700">♪  Pro Chime</text>
-  <path d="M800 261h560" stroke="#393834"/>
+    <!-- Rail Brand Icon -->
+    <g transform="translate(18 18)">
+      <rect width="32" height="32" rx="8" fill="#1E1E1B" stroke="#F5F4F0" stroke-opacity="0.15"/>
+      <path d="M16 8.2a6 6 0 0 0-6 6v3.2l-1.3 1.8c-.3.5 0 1.1.6 1.1h13.4c.6 0 .9-.6.6-1.1L22 17.4v-3.2a6 6 0 0 0-6-6Z" fill="#F5F4F0"/>
+      <circle cx="16" cy="23.2" r="2.1" fill="#FF5722"/>
+      <circle cx="29" cy="29" r="4" fill="#22C55E" stroke="#0D0D0C" stroke-width="2"/>
+    </g>
 
-  <!-- Session row 2 -->
-  <rect x="805" y="275" width="14" height="14" rx="3" fill="#292d29" stroke="#827c70"/>
-  <path d="m808 282 3 3 5-7" fill="none" stroke="#55c877" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="831" cy="283" r="4.2" fill="#6a9aca"/>
-  <text x="845" y="281" fill="#f4f1eb" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700">Claude</text>
-  <text x="845" y="299" fill="#bcb6ac" font-family="Arial, Helvetica, sans-serif" font-size="11">Draft the project outline</text>
-  <rect x="1182" y="273" width="34" height="19" rx="9.5" fill="#392f1e"/>
-  <text x="1191" y="286" fill="#e9af4d" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700">12s</text>
-  <rect x="1250" y="271" width="110" height="28" rx="7" fill="#2a2926" stroke="#5b5851"/>
-  <text x="1262" y="289" fill="#f1eee8" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700">♪  Crystal Triad</text>
-  <path d="M800 322h560" stroke="#393834"/>
+    <!-- Rail Nav Items -->
+    <rect x="0" y="76" width="3.5" height="24" rx="1.75" fill="#FF5722"/>
+    <rect x="11" y="68" width="46" height="42" rx="9" fill="#1E1E1B" stroke="#F5F4F0" stroke-opacity="0.16"/>
+    <path d="M23 84h4l2.5-6 3.8 12 2.4-6H40" fill="none" stroke="#F5F4F0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="47" cy="75" r="7" fill="#FF5722"/>
+    <text x="44.2" y="78.5" fill="#FFFFFF" font-family="ui-monospace, Consolas, monospace" font-size="9.5" font-weight="700">3</text>
+    <text x="23" y="103" fill="#F5F4F0" font-family="-apple-system, sans-serif" font-size="8.5" font-weight="700">LIVE</text>
 
-  <!-- Session row 3 -->
-  <rect x="805" y="336" width="14" height="14" rx="3" fill="#292d29" stroke="#827c70"/>
-  <path d="m808 343 3 3 5-7" fill="none" stroke="#55c877" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="831" cy="344" r="4.2" fill="#e7aa19"/>
-  <text x="845" y="342" fill="#f4f1eb" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700">Gemini</text>
-  <text x="845" y="360" fill="#bcb6ac" font-family="Arial, Helvetica, sans-serif" font-size="11">Compare these options</text>
-  <rect x="1182" y="334" width="49" height="19" rx="9.5" fill="#213529"/>
-  <text x="1191" y="347" fill="#56cf7a" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700">READY</text>
-  <rect x="1250" y="332" width="110" height="28" rx="7" fill="#2a2926" stroke="#5b5851"/>
-  <text x="1262" y="350" fill="#f1eee8" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700">♪  Warm Marimba</text>
+    <!-- Alerts Tab -->
+    <rect x="24" y="128" width="18" height="6" rx="2.5" fill="none" stroke="#8C8980" stroke-width="1.5"/>
+    <path d="M26 139h14M28 143h10" stroke="#8C8980" stroke-width="1.5" stroke-linecap="round"/>
+    <text x="17" y="156" fill="#8C8980" font-family="-apple-system, sans-serif" font-size="8.5" font-weight="700">ALERTS</text>
 
-  <!-- Output gain -->
-  <rect x="800" y="421" width="560" height="38" rx="8" fill="#242422" stroke="#46443f"/>
-  <text x="811" y="445" fill="#f1eee8" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700">Output gain</text>
-  <rect x="885" y="436" width="414" height="4" rx="2" fill="#5b5851"/>
-  <rect x="885" y="436" width="154" height="4" rx="2" fill="#e65b2d"/>
-  <text x="1317" y="445" fill="#e97843" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700">85%</text>
+    <!-- Pro Tab -->
+    <path d="M34 176l2.2 4.6 5 .6-3.7 3.4.9 5-4.4-2.4-4.4 2.4.9-5-3.7-3.4 5-.6L34 176Z" fill="none" stroke="#8C8980" stroke-width="1.5" stroke-linejoin="round"/>
+    <text x="25" y="205" fill="#8C8980" font-family="-apple-system, sans-serif" font-size="8.5" font-weight="700">PRO</text>
 
-  <!-- Recent completions -->
-  <text x="803" y="481" fill="#f3f0ea" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700">Recent completions</text>
-  <text x="805" y="505" fill="#c4beb4" font-family="Arial, Helvetica, sans-serif" font-size="11">ChatGPT  ·  Pro Chime</text>
-  <text x="1320" y="505" fill="#56cf7a" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700">2.4s</text>
-  <text x="805" y="527" fill="#c4beb4" font-family="Arial, Helvetica, sans-serif" font-size="11">Claude  ·  Crystal Triad</text>
-  <text x="1320" y="527" fill="#56cf7a" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700">5.1s</text>
+    <!-- Bottom Rail: Theme + Power Cap -->
+    <circle cx="34" cy="364" r="6" fill="none" stroke="#8C8980" stroke-width="1.5"/>
+    <circle cx="34" cy="410" r="18" fill="#FF5722"/>
+    <path d="M34 401v7M29.4 404.2a7 7 0 1 0 9.2 0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+
+    <!-- Right Main Stage -->
+    <g transform="translate(88 20)">
+      <!-- Stage Header -->
+      <text x="0" y="19" fill="#F5F4F0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="19" font-weight="800" letter-spacing="-0.5">DoneDing</text>
+      <circle cx="96" cy="15.5" r="2.8" fill="#FF5722"/>
+      <rect x="108" y="4" width="84" height="20" rx="4" fill="#FF5722" fill-opacity="0.16"/>
+      <text x="116" y="17.5" fill="#FF5722" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700">Early Access</text>
+      <text x="0" y="38" fill="#8C8980" font-family="ui-monospace, Consolas, monospace" font-size="11">3 open · 1 generating  ·  42 completed</text>
+
+      <!-- Tactile VU Audition Pill -->
+      <rect x="284" y="0" width="174" height="40" rx="8" fill="#1E1E1B" stroke="#F5F4F0" stroke-opacity="0.12"/>
+      <rect x="296" y="18" width="2.5" height="9" rx="1" fill="#FF5722"/>
+      <rect x="301" y="13" width="2.5" height="14" rx="1" fill="#FF5722"/>
+      <rect x="306" y="16" width="2.5" height="11" rx="1" fill="#FF5722"/>
+      <text x="320" y="18" fill="#F5F4F0" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="700">Warm Marimba</text>
+      <text x="320" y="31" fill="#8C8980" font-family="-apple-system, sans-serif" font-size="10">Claude finished</text>
+      <text x="424" y="24" fill="#FF5722" font-family="ui-monospace, monospace" font-size="11" font-weight="700">14.2s</text>
+
+      <line x1="0" y1="54" x2="458" y2="54" stroke="#F5F4F0" stroke-opacity="0.08"/>
+
+      <!-- Section Label -->
+      <text x="0" y="76" fill="#8C8980" font-family="ui-monospace, Consolas, monospace" font-size="10.5" font-weight="700" letter-spacing="0.8">OPEN AI SESSIONS</text>
+      <rect x="118" y="64" width="32" height="16" rx="3" fill="#FF5722" fill-opacity="0.16"/>
+      <text x="124" y="75.5" fill="#FF5722" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">PRO</text>
+      <text x="414" y="76" fill="#8C8980" font-family="-apple-system, sans-serif" font-size="11">↻ Rescan</text>
+
+      <!-- Session Row 1: Claude (Ready) -->
+      <line x1="0" y1="88" x2="458" y2="88" stroke="#F5F4F0" stroke-opacity="0.08"/>
+      <rect x="0" y="102" width="8" height="8" rx="2" fill="#D97757"/>
+      <text x="16" y="110" fill="#F5F4F0" font-family="-apple-system, sans-serif" font-size="13.5" font-weight="700">Claude</text>
+      <rect x="70" y="97" width="44" height="17" rx="4" fill="#22C55E" fill-opacity="0.15"/>
+      <text x="77" y="109" fill="#22C55E" font-family="ui-monospace, monospace" font-size="10" font-weight="700">Ready</text>
+      <text x="16" y="126" fill="#8C8980" font-family="-apple-system, sans-serif" font-size="11.5">Refactor Chrome MV3 notification queue</text>
+      <rect x="314" y="99" width="112" height="24" rx="6" fill="#1E1E1B" stroke="#F5F4F0" stroke-opacity="0.1"/>
+      <text x="324" y="115" fill="#F5F4F0" font-family="-apple-system, sans-serif" font-size="11">Warm Marimba ▾</text>
+      <text x="438" y="116" fill="#8C8980" font-family="-apple-system, sans-serif" font-size="13">↗</text>
+
+      <!-- Session Row 2: ChatGPT (Generating) -->
+      <line x1="0" y1="138" x2="458" y2="138" stroke="#F5F4F0" stroke-opacity="0.08"/>
+      <rect x="0" y="152" width="8" height="8" rx="2" fill="#10A37F"/>
+      <text x="16" y="160" fill="#F5F4F0" font-family="-apple-system, sans-serif" font-size="13.5" font-weight="700">ChatGPT</text>
+      <rect x="82" y="147" width="34" height="17" rx="4" fill="#F59E0B" fill-opacity="0.16"/>
+      <text x="89" y="159" fill="#F59E0B" font-family="ui-monospace, monospace" font-size="10" font-weight="700">19s</text>
+      <text x="16" y="176" fill="#8C8980" font-family="-apple-system, sans-serif" font-size="11.5">Launch strategy for Chrome Web Store</text>
+      <rect x="314" y="149" width="112" height="24" rx="6" fill="#1E1E1B" stroke="#F5F4F0" stroke-opacity="0.1"/>
+      <text x="324" y="165" fill="#F5F4F0" font-family="-apple-system, sans-serif" font-size="11">Crystal Triad ▾</text>
+      <text x="438" y="166" fill="#8C8980" font-family="-apple-system, sans-serif" font-size="13">↗</text>
+
+      <!-- Session Row 3: Gemini -->
+      <line x1="0" y1="188" x2="458" y2="188" stroke="#F5F4F0" stroke-opacity="0.08"/>
+      <rect x="0" y="202" width="8" height="8" rx="2" fill="#4285F4"/>
+      <text x="16" y="210" fill="#F5F4F0" font-family="-apple-system, sans-serif" font-size="13.5" font-weight="700">Google Gemini</text>
+      <text x="16" y="226" fill="#8C8980" font-family="-apple-system, sans-serif" font-size="11.5">Brand typography &amp; industrial design audit</text>
+      <rect x="314" y="199" width="112" height="24" rx="6" fill="#1E1E1B" stroke="#F5F4F0" stroke-opacity="0.1"/>
+      <text x="324" y="215" fill="#F5F4F0" font-family="-apple-system, sans-serif" font-size="11">Pro Chime ▾</text>
+      <text x="438" y="216" fill="#8C8980" font-family="-apple-system, sans-serif" font-size="13">↗</text>
+      <line x1="0" y1="238" x2="458" y2="238" stroke="#F5F4F0" stroke-opacity="0.08"/>
+
+      <!-- Recent Activity -->
+      <text x="0" y="264" fill="#8C8980" font-family="ui-monospace, Consolas, monospace" font-size="10.5" font-weight="700" letter-spacing="0.8">RECENT ACTIVITY</text>
+      <line x1="0" y1="276" x2="458" y2="276" stroke="#F5F4F0" stroke-opacity="0.08"/>
+      <rect x="0" y="289" width="7" height="7" rx="2" fill="#D97757"/>
+      <text x="14" y="296" fill="#F5F4F0" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="600">Claude</text>
+      <text x="64" y="296" fill="#8C8980" font-family="-apple-system, sans-serif" font-size="11.5">Warm Marimba</text>
+      <text x="424" y="296" fill="#22C55E" font-family="ui-monospace, monospace" font-size="11" font-weight="700">14.2s</text>
+
+      <line x1="0" y1="310" x2="458" y2="310" stroke="#F5F4F0" stroke-opacity="0.08"/>
+      <rect x="0" y="323" width="7" height="7" rx="2" fill="#3B82F6"/>
+      <text x="14" y="330" fill="#F5F4F0" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="600">DeepSeek</text>
+      <text x="80" y="330" fill="#8C8980" font-family="-apple-system, sans-serif" font-size="11.5">Studio Pulse</text>
+      <text x="424" y="330" fill="#22C55E" font-family="ui-monospace, monospace" font-size="11" font-weight="700">28.6s</text>
+
+      <!-- Docked Hardware Output Gain Fader -->
+      <line x1="0" y1="352" x2="458" y2="352" stroke="#F5F4F0" stroke-opacity="0.1"/>
+      <text x="0" y="374" fill="#8C8980" font-family="ui-monospace, Consolas, monospace" font-size="10.5" font-weight="700" letter-spacing="0.8">OUTPUT GAIN</text>
+      <text x="192" y="374" fill="#8C8980" font-family="-apple-system, sans-serif" font-size="10.5">27 AI hosts</text>
+      <text x="430" y="374" fill="#F5F4F0" font-family="ui-monospace, monospace" font-size="12" font-weight="700">85%</text>
+
+      <rect x="0" y="388" width="458" height="5" rx="2.5" fill="#272723"/>
+      <rect x="0" y="388" width="386" height="5" rx="2.5" fill="#FF5722"/>
+      <rect x="380" y="381" width="12" height="19" rx="3" fill="#F5F4F0" stroke="#151513" stroke-width="1.5"/>
+
+      <!-- Calibrated Fader Ticks -->
+      <g stroke="#8C8980" stroke-width="1">
+        <line x1="2" y1="406" x2="2" y2="413"/>
+        <line x1="115" y1="409" x2="115" y2="413" stroke-opacity="0.5"/>
+        <line x1="229" y1="406" x2="229" y2="413"/>
+        <line x1="343" y1="409" x2="343" y2="413" stroke-opacity="0.5"/>
+        <line x1="456" y1="406" x2="456" y2="413"/>
+      </g>
+    </g>
+  </g>
 </svg>

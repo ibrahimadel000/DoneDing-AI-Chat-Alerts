@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="330" viewBox="0 0 1400 330" role="img" aria-labelledby="btitle bdesc">
+  <title id="btitle">DoneDing — 13 Bespoke Free-Form Browser-Wide Banners</title>
+  <desc id="bdesc">Visual showcase of DoneDing's Apple Island classic banner and 12 animated Pro completion banner styles.</desc>
+  <rect width="1400" height="330" rx="18" fill="#151513" stroke="#F5F4F0" stroke-opacity="0.1" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="42" y="44" fill="#FF5722" font-family="ui-monospace, Consolas, monospace" font-size="11.5" font-weight="700" letter-spacing="1.6">BROWSER-WIDE BANNER STUDIO</text>
+  <text x="42" y="74" fill="#F5F4F0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="26" font-weight="800" letter-spacing="-0.6">13 Free-Form Silhouettes · Built-In Signature Motion</text>
+  <text x="1084" y="72" fill="#8C8980" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="600">1 CLASSIC FREE · 12 PRO STYLES</text>
+
+  <!-- Row 1: 3 Featured Visual Banner Previews -->
+  <!-- Card 1: Apple Island -->
+  <g transform="translate(42 104)">
+    <rect width="424" height="96" rx="12" fill="#1E1E1B" stroke="#F5F4F0" stroke-opacity="0.09"/>
+    <text x="16" y="24" fill="#8C8980" font-family="ui-monospace, monospace" font-size="10" font-weight="700">CLASSIC · FREE FOREVER</text>
+    <rect x="64" y="38" width="296" height="42" rx="21" fill="#0B0B0A" stroke="#F5F4F0" stroke-opacity="0.2"/>
+    <circle cx="88" cy="59" r="9" fill="#22C55E" fill-opacity="0.2"/>
+    <path d="M84 59.2l2.6 2.6 5-5.2" fill="none" stroke="#22C55E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="106" y="57" fill="#F5F4F0" font-family="-apple-system, sans-serif" font-size="12" font-weight="700">Apple Island</text>
+    <text x="106" y="71" fill="#8C8980" font-family="ui-monospace, monospace" font-size="10">Gemini finished · 8.4s</text>
+    <rect x="288" y="48" width="60" height="22" rx="11" fill="#F5F4F0"/>
+    <text x="301" y="62.5" fill="#151513" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700">Open</text>
+  </g>
+
+  <!-- Card 2: Matrix Terminal -->
+  <g transform="translate(488 104)">
+    <rect width="424" height="96" rx="12" fill="#1E1E1B" stroke="#F5F4F0" stroke-opacity="0.09"/>
+    <text x="16" y="24" fill="#FF5722" font-family="ui-monospace, monospace" font-size="10" font-weight="700">PRO · MATRIX TERMINAL</text>
+    <rect x="52" y="38" width="320" height="42" rx="4" fill="#041108" stroke="#22C55E" stroke-width="1.3"/>
+    <text x="68" y="57" fill="#22C55E" font-family="ui-monospace, Consolas, monospace" font-size="11.5" font-weight="700">&gt; CHATGPT_DONE [12.1s]_</text>
+    <text x="68" y="71" fill="#22C55E" fill-opacity="0.6" font-family="ui-monospace, Consolas, monospace" font-size="9.5">01001101 STREAM COMPLETE · CLICK TO FOCUS</text>
+  </g>
+
+  <!-- Card 3: Sci-Fi Holo -->
+  <g transform="translate(934 104)">
+    <rect width="424" height="96" rx="12" fill="#1E1E1B" stroke="#F5F4F0" stroke-opacity="0.09"/>
+    <text x="16" y="24" fill="#FF5722" font-family="ui-monospace, monospace" font-size="10" font-weight="700">PRO · SCI-FI HOLO</text>
+    <polygon points="62,38 362,38 374,50 374,80 50,80 50,50" fill="#0B131E" stroke="#38BDF8" stroke-width="1.4"/>
+    <circle cx="72" cy="59" r="5" fill="#38BDF8"/>
+    <text x="88" y="57" fill="#E0F2FE" font-family="ui-monospace, Consolas, monospace" font-size="11.5" font-weight="700">DEEPSEEK // READY</text>
+    <text x="88" y="71" fill="#7DD3FC" font-family="ui-monospace, Consolas, monospace" font-size="9.5">HOLOGRAPHIC WING · LIGHT-SWEEP</text>
+  </g>
+
+  <!-- Row 2: Full Roster Pill Strip of Remaining Animated Styles -->
+  <g transform="translate(42 222)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="650">
+    <rect width="124" height="38" rx="8" fill="#1E1E1B" stroke="#F5F4F0" stroke-opacity="0.1"/>
+    <text x="16" y="24" fill="#F5F4F0">🐱 Walking Cat</text>
+
+    <rect x="134" width="128" height="38" rx="8" fill="#1E1E1B" stroke="#F5F4F0" stroke-opacity="0.1"/>
+    <text x="150" y="24" fill="#F5F4F0">🐶 Happy Shiba</text>
+
+    <rect x="272" width="136" height="38" rx="8" fill="#1E1E1B" stroke="#F5F4F0" stroke-opacity="0.1"/>
+    <text x="288" y="24" fill="#F5F4F0">👻 Floating Ghost</text>
+
+    <rect x="418" width="138" height="38" rx="8" fill="#1E1E1B" stroke="#F5F4F0" stroke-opacity="0.1"/>
+    <text x="434" y="24" fill="#F5F4F0">🚀 Rocket Launch</text>
+
+    <rect x="566" width="118" height="38" rx="8" fill="#1E1E1B" stroke="#F5F4F0" stroke-opacity="0.1"/>
+    <text x="582" y="24" fill="#F5F4F0">🛸 UFO Beam</text>
+
+    <rect x="694" width="114" height="38" rx="8" fill="#1E1E1B" stroke="#F5F4F0" stroke-opacity="0.1"/>
+    <text x="710" y="24" fill="#F5F4F0">💿 Vinyl Spin</text>
+
+    <rect x="818" width="124" height="38" rx="8" fill="#1E1E1B" stroke="#F5F4F0" stroke-opacity="0.1"/>
+    <text x="834" y="24" fill="#F5F4F0">✈️ Paper Plane</text>
+
+    <rect x="952" width="118" height="38" rx="8" fill="#1E1E1B" stroke="#F5F4F0" stroke-opacity="0.1"/>
+    <text x="968" y="24" fill="#F5F4F0">💥 Comic Pop</text>
+
+    <rect x="1080" width="118" height="38" rx="8" fill="#1E1E1B" stroke="#F5F4F0" stroke-opacity="0.1"/>
+    <text x="1096" y="24" fill="#F5F4F0">🎉 Emoji Burst</text>
+
+    <rect x="1208" width="108" height="38" rx="8" fill="#1E1E1B" stroke="#F5F4F0" stroke-opacity="0.1"/>
+    <text x="1222" y="24" fill="#F5F4F0">👾 8-Bit RPG</text>
+  </g>
+
+  <text x="42" y="298" fill="#8C8980" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="13">Every style is unlocked free during <tspan fill="#FF5722" font-weight="700">Founding Early Access</tspan> — click any tile in Alerts &amp; Banners to preview live over your active tab.</text>
+</svg>
