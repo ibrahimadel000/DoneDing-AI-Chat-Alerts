@@ -94,10 +94,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const volumeLabel = document.getElementById('volumeLabel');
 
     const desktopNotificationToggle = document.getElementById('desktopNotificationToggle');
-    const testOsNotifBtn = document.getElementById('testOsNotifBtn');
-    const osNotifDetailText = document.getElementById('osNotifDetailText');
     const inPageTopBannerToggle = document.getElementById('inPageTopBannerToggle');
-    const previewBannerBtn = document.getElementById('previewBannerBtn');
     const bannerDetailText = document.getElementById('bannerDetailText');
     const armedStyleBadge = document.getElementById('armedStyleBadge');
     const bannerStudioRow = document.getElementById('bannerStudioRow');
@@ -208,7 +205,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (isMatch) activeLabel = tile.getAttribute('data-label') || activeLabel;
         });
         if (armedStyleBadge) armedStyleBadge.textContent = activeLabel;
-        if (bannerDetailText) bannerDetailText.textContent = `Armed: ${activeLabel} · Click any style to preview`;
+        if (bannerDetailText) bannerDetailText.textContent = `Armed: ${activeLabel}`;
     }
 
     desktopNotificationToggle.checked = getEntitlement(currentSettings).isPro && currentSettings.desktopNotification !== false;
@@ -345,63 +342,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (hasChromeStorage) chrome.storage.sync.set({ desktopNotification: desktopNotificationToggle.checked });
     });
 
-    if (testOsNotifBtn) {
-        testOsNotifBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            testOsNotifBtn.textContent = 'Sending...';
-            testOsNotifBtn.classList.remove('is-sent', 'is-err');
-            if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.sendMessage) {
-                chrome.runtime.sendMessage({ type: 'TEST_OS_NOTIFICATION' }, (resp) => {
-                    if (chrome.runtime.lastError || !resp || !resp.ok) {
-                        testOsNotifBtn.textContent = 'Blocked';
-                        testOsNotifBtn.classList.add('is-err');
-                        if (osNotifDetailText) {
-                            osNotifDetailText.textContent = (resp && resp.error) || 'Enable Chrome notifications in Windows/macOS settings';
-                        }
-                    } else {
-                        testOsNotifBtn.textContent = 'Sent';
-                        testOsNotifBtn.classList.add('is-sent');
-                    }
-                    setTimeout(() => {
-                        testOsNotifBtn.textContent = 'Test';
-                        testOsNotifBtn.classList.remove('is-sent', 'is-err');
-                    }, 2600);
-                });
-            }
-        });
-    }
-
-    function triggerBannerPreview(btnEl) {
-        if (btnEl) {
-            btnEl.textContent = 'Showing...';
-            btnEl.classList.remove('is-sent', 'is-err');
-        }
+    function triggerBannerPreview() {
         if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.sendMessage) {
             chrome.runtime.sendMessage({
                 type: 'PREVIEW_TOP_BANNER',
                 theme: currentSettings.theme || 'carbon',
                 bannerStyle: currentSettings.bannerStyle || 'apple'
-            }, (resp) => {
-                if (!btnEl) return;
-                if (chrome.runtime.lastError || !resp || !resp.ok) {
-                    btnEl.textContent = 'Webpage only';
-                    btnEl.classList.add('is-err');
-                    if (bannerDetailText && resp && resp.error) {
-                        bannerDetailText.textContent = resp.error;
-                    }
-                } else {
-                    btnEl.textContent = 'Shown';
-                    btnEl.classList.add('is-sent');
-                    if (bannerDetailText) {
-                        bannerDetailText.textContent = `Armed: ${getStyleLabel(currentSettings.bannerStyle)} · Click any style to preview`;
-                    }
-                }
-                setTimeout(() => {
-                    btnEl.textContent = 'Preview ↗';
-                    btnEl.classList.remove('is-sent', 'is-err');
-                }, 2200);
-            });
+            }, () => { void chrome.runtime.lastError; });
         }
     }
 
@@ -410,14 +357,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (bannerStudioRow) bannerStudioRow.classList.toggle('is-disabled', !inPageTopBannerToggle.checked);
         if (hasChromeStorage) chrome.storage.sync.set({ inPageTopBanner: inPageTopBannerToggle.checked });
     });
-
-    if (previewBannerBtn) {
-        previewBannerBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            triggerBannerPreview(previewBannerBtn);
-        });
-    }
 
     if (bannerStyleGrid) {
         bannerStyleGrid.querySelectorAll('.style-tile').forEach(tile => {
@@ -428,7 +367,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     if (inPageTopBannerToggle.checked) {
                         const prev = currentSettings.bannerStyle || 'apple';
                         currentSettings.bannerStyle = chosen;
-                        triggerBannerPreview(previewBannerBtn);
+                        triggerBannerPreview();
                         currentSettings.bannerStyle = prev;
                     }
                     syncBannerStyleTiles('apple');
@@ -438,7 +377,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 currentSettings.bannerStyle = chosen;
                 syncBannerStyleTiles(chosen);
                 if (hasChromeStorage) chrome.storage.sync.set({ bannerStyle: chosen });
-                if (inPageTopBannerToggle.checked) triggerBannerPreview(previewBannerBtn);
+                if (inPageTopBannerToggle.checked) triggerBannerPreview();
             });
         });
     }
@@ -509,16 +448,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                 <div class="empty-state-title">No AI sessions open</div>
                 <div class="empty-state-copy">Open ChatGPT, Claude, Gemini, DeepSeek, Notion, or Perplexity — DoneDing monitors every tab automatically.</div>
                 <div class="empty-actions">
-                  <button type="button" class="empty-preview-btn" id="emptyPreviewBtn">
-                    <svg class="svg-icon-xs" viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 3.4c0-.62.68-1 1.2-.68l7.1 4.6c.48.31.48 1.05 0 1.36l-7.1 4.6c-.52.33-1.2-.06-1.2-.68V3.4Z"/></svg>
-                    <span>Preview Chime</span>
-                  </button>
                   <button type="button" class="empty-secondary-btn" id="emptyBannerBtn">Banner Styles →</button>
                 </div>
               </div>
             `;
-            const previewBtn = document.getElementById('emptyPreviewBtn');
-            if (previewBtn) { previewBtn.addEventListener('click', () => auditionSound(topBarLastSound)); }
             const bannerBtn = document.getElementById('emptyBannerBtn');
             if (bannerBtn) { bannerBtn.addEventListener('click', () => switchTab('view-alerts')); }
             return;
