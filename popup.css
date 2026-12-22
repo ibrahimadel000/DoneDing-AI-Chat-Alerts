@@ -121,8 +121,8 @@ body {
 
 .rail-brand {
   position: relative;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   color: var(--ink-1);
   display: flex;
   align-items: center;
@@ -130,8 +130,8 @@ body {
 }
 
 .rail-brand svg {
-  width: 19px;
-  height: 19px;
+  width: 30px;
+  height: 30px;
 }
 
 .status-led {
@@ -411,10 +411,22 @@ html[data-theme="paper"] .icon-moon { display: block; }
 
 .stage-title {
   font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.025em;
+  font-weight: 750;
+  letter-spacing: -0.028em;
   color: var(--ink-1);
   line-height: 1.15;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2.5px;
+}
+
+.brand-dot {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--signal);
+  transform: translateY(-1px);
 }
 
 .plan-pill {
