@@ -34,27 +34,53 @@
         return rect.width > 0 && rect.height > 0;
     }
 
+    function isInsideNavOrMenu(el) {
+        if (!el || !el.closest) return false;
+        return Boolean(el.closest(
+            'nav, aside, bard-sidenav, side-navigation-content, mat-sidenav, ' +
+            '[role="navigation"], [role="menu"], [role="menubar"], [role="listbox"], ' +
+            '.cdk-overlay-container, .mat-mdc-menu-panel, [class*="sidenav" i], [class*="sidebar" i]'
+        ));
+    }
+
+    const GEMINI_STOP_LABEL_RE = /^(stop|stop response|stop generating|stop running|stop streaming|إيقاف|إيقاف الرد|إيقاف الإنشاء)$/i;
+
     function checkGeminiGenerating() {
-        const stopBtn = document.querySelector(
+        const explicitStops = document.querySelectorAll(
             'stop-button, ' +
             'button[data-test-id="stop-button"], ' +
             'button[data-testid="stop-button"], ' +
+            'button.send-button.stop, ' +
             'button[aria-label*="Stop response" i], ' +
             'button[aria-label*="Stop generating" i], ' +
             'button[aria-label*="Stop running" i], ' +
-            'button[aria-label*="إيقاف الرد" i], ' +
-            'button[aria-label*="إيقاف" i], ' +
-            'button[aria-label*="Stop" i]'
+            'button[aria-label*="إيقاف الرد" i]'
         );
-        if (stopBtn && isElementVisible(stopBtn)) return true;
+        for (const btn of explicitStops) {
+            if (isElementVisible(btn) && !isInsideNavOrMenu(btn) && !isLikelyNonAIStopButton(btn)) {
+                return true;
+            }
+        }
 
-        const inputContainer = document.querySelector('.input-area, .send-button-container, chat-window, ms-prompt-input-wrapper');
-        if (inputContainer) {
-            const icons = inputContainer.querySelectorAll('mat-icon, .google-symbols, .google-material-icons');
+        const inputContainers = document.querySelectorAll(
+            '.input-area, .send-button-container, input-container, ms-prompt-input-wrapper, .input-buttons-wrapper-bottom, .text-input-field'
+        );
+        for (const container of inputContainers) {
+            if (!isElementVisible(container) || isInsideNavOrMenu(container)) continue;
+
+            const composerBtns = container.querySelectorAll('button, [role="button"]');
+            for (const btn of composerBtns) {
+                if (!isElementVisible(btn) || isLikelyNonAIStopButton(btn)) continue;
+                const aria = (btn.getAttribute('aria-label') || '').trim();
+                if (aria && GEMINI_STOP_LABEL_RE.test(aria)) return true;
+            }
+
+            const icons = container.querySelectorAll('mat-icon, .google-symbols, .google-material-icons');
             for (const icon of icons) {
                 const txt = icon.textContent.trim().toLowerCase();
                 if ((txt === 'stop' || txt === 'stop_circle') && isElementVisible(icon)) {
-                    return true;
+                    const parentBtn = icon.closest('button, [role="button"]');
+                    if (!parentBtn || !isLikelyNonAIStopButton(parentBtn)) return true;
                 }
             }
         }
@@ -65,16 +91,17 @@
         const stopSelectors = [
             'button[aria-label*="Stop Response" i]',
             'button[aria-label*="Stop generating" i]',
-            'button[aria-label*="Stop" i]',
             'button[data-testid*="stop" i]',
             '[data-is-streaming="true"]'
         ];
-        const el = document.querySelector(stopSelectors.join(', '));
-        if (el && isElementVisible(el)) return true;
+        const els = document.querySelectorAll(stopSelectors.join(', '));
+        for (const el of els) {
+            if (isElementVisible(el) && !isInsideNavOrMenu(el) && !isLikelyNonAIStopButton(el)) return true;
+        }
 
         const buttons = document.querySelectorAll('fieldset button, form button');
         for (const btn of buttons) {
-            if (!isElementVisible(btn)) continue;
+            if (!isElementVisible(btn) || isInsideNavOrMenu(btn) || isLikelyNonAIStopButton(btn)) continue;
             const label = ((btn.getAttribute('aria-label') || '') + ' ' + (btn.textContent || '')).trim().toLowerCase();
             if (label.includes('stop response') || label === 'stop' || label.includes('إيقاف')) {
                 return true;
@@ -84,14 +111,16 @@
     }
 
     function checkChatGPTGenerating() {
-        const stopBtn = document.querySelector(
+        const stopBtns = document.querySelectorAll(
             'button[data-testid="stop-button"], ' +
             'button[aria-label*="Stop streaming" i], ' +
             'button[aria-label*="Stop generating" i], ' +
-            'button[aria-label*="Stop" i], ' +
             '.result-streaming'
         );
-        return Boolean(stopBtn && isElementVisible(stopBtn));
+        for (const el of stopBtns) {
+            if (isElementVisible(el) && !isInsideNavOrMenu(el) && !isLikelyNonAIStopButton(el)) return true;
+        }
+        return false;
     }
 
     const notionIdleSvgByComposer = new WeakMap();
@@ -269,7 +298,7 @@
         return false;
     }
 
-    const NON_AI_STOP_RE = /\b(stop sharing|stop recording|stop video|stop audio|stop server|stop preview|stop playing|stop cast|stop screen|stop playback|stop timer)\b/i;
+    const NON_AI_STOP_RE = /\b(stop sharing|stop recording|stop video|stop audio|stop server|stop preview|stop playing|stop cast|stop screen|stop playback|stop timer|stop listening|stop reading|stop speaking|stop voice|stop dictation)\b/i;
 
     function isLikelyNonAIStopButton(el) {
         if (!el) return false;
@@ -294,7 +323,7 @@
             'button[aria-label*="Detener" i]'
         );
         for (const stopBtn of stopBtns) {
-            if (isElementVisible(stopBtn) && !isLikelyNonAIStopButton(stopBtn)) {
+            if (isElementVisible(stopBtn) && !isInsideNavOrMenu(stopBtn) && !isLikelyNonAIStopButton(stopBtn)) {
                 return true;
             }
         }
@@ -460,23 +489,73 @@
 
     let userCancelledAt = 0;
 
-    const onPointerDown = (e) => {
-        if (!isActiveInstance || !isGenerating) return;
-        const target = e.target && e.target.closest ? e.target.closest('button, [role="button"], stop-button') : null;
-        if (!target) return;
+    function isStopControlElement(el) {
+        if (!el || el.nodeType !== 1) return false;
+        const target = el.closest
+            ? el.closest('stop-button, button, [role="button"], .send-button-container')
+            : el;
+        if (!target) return false;
+
+        if (target.tagName === 'STOP-BUTTON') return true;
+        if (target.matches && target.matches('.send-button-container, .send-button.stop, button.stop')) return true;
+        if (target.closest && target.closest('.send-button-container, stop-button')) return true;
+
+        const cls = typeof target.className === 'string' ? target.className : '';
+        const iconEl = target.querySelector ? target.querySelector('mat-icon, .google-symbols, .google-material-icons') : null;
+        const iconMeta = iconEl
+            ? ((iconEl.getAttribute('fonticon') || '') + ' ' + (iconEl.getAttribute('data-mat-icon-name') || '') + ' ' + (iconEl.textContent || ''))
+            : '';
+
         const meta = (
             (target.getAttribute('aria-label') || '') + ' ' +
             (target.getAttribute('title') || '') + ' ' +
             (target.getAttribute('data-testid') || '') + ' ' +
             (target.getAttribute('data-test-id') || '') + ' ' +
+            cls + ' ' +
+            iconMeta + ' ' +
             (target.textContent || '')
         ).toLowerCase();
-        if (target.tagName === 'STOP-BUTTON' || meta.includes('stop') || meta.includes('إيقاف') || meta.includes('arrêter') || meta.includes('detener')) {
+
+        return (
+            meta.includes('stop') ||
+            meta.includes('cancel') ||
+            meta.includes('إيقاف') ||
+            meta.includes('ايقاف') ||
+            meta.includes('arrêter') ||
+            meta.includes('detener')
+        );
+    }
+
+    const onCancelPointer = (e) => {
+        if (!isActiveInstance || (!isGenerating && !checkIsGenerating())) return;
+        const path = typeof e.composedPath === 'function' ? e.composedPath() : [e.target];
+        for (const node of path) {
+            if (node && node.nodeType === 1 && isStopControlElement(node)) {
+                userCancelledAt = Date.now();
+                return;
+            }
+        }
+    };
+
+    const onCancelKeyDown = (e) => {
+        if (!isActiveInstance || (!isGenerating && !checkIsGenerating())) return;
+        if (e.key === 'Escape') {
+            userCancelledAt = Date.now();
+        } else if ((e.key === 'Enter' || e.key === ' ') && e.target && isStopControlElement(e.target)) {
             userCancelledAt = Date.now();
         }
     };
-    window.addEventListener('pointerdown', onPointerDown, true);
-    cleanupCallbacks.push(() => window.removeEventListener('pointerdown', onPointerDown, true));
+
+    window.addEventListener('pointerdown', onCancelPointer, true);
+    window.addEventListener('mousedown', onCancelPointer, true);
+    window.addEventListener('click', onCancelPointer, true);
+    window.addEventListener('keydown', onCancelKeyDown, true);
+    cleanupCallbacks.push(() => {
+        window.removeEventListener('pointerdown', onCancelPointer, true);
+        window.removeEventListener('mousedown', onCancelPointer, true);
+        window.removeEventListener('click', onCancelPointer, true);
+        window.removeEventListener('keydown', onCancelKeyDown, true);
+    });
 
     function evaluateState() {
         if (!isActiveInstance) return;
@@ -500,7 +579,7 @@
                 if (!isActiveInstance || checkIsGenerating()) return;
 
                 const elapsed = Date.now() - generationStartTime;
-                const wasManualCancel = userCancelledAt > 0 && (Date.now() - userCancelledAt) < 2500;
+                const wasManualCancel = userCancelledAt > 0 && (Date.now() - userCancelledAt) < 5000;
                 isGenerating = false;
 
                 if (elapsed >= 500 && !wasManualCancel) {
