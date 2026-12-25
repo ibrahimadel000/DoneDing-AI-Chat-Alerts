@@ -77,20 +77,31 @@ const HOST_CATALOG = [
     { id: 'poe', test: u => u.includes('poe.com'), name: 'Poe', color: '#C084FC', defaultSound: 'warm_marimba' },
     { id: 'mistral', test: u => u.includes('mistral.ai'), name: 'Mistral Le Chat', color: '#EA580C', defaultSound: 'pro_chime' },
     { id: 'qwen', test: u => u.includes('qwen.ai') || u.includes('qwenlm.ai'), name: 'Qwen Chat', color: '#0284C7', defaultSound: 'crystal_triad' },
-    { id: 'kimi', test: u => u.includes('moonshot.cn') || u.includes('kimi.ai'), name: 'Kimi AI', color: '#0D9488', defaultSound: 'soft_harp' },
+    { id: 'kimi', test: u => u.includes('moonshot.cn') || u.includes('kimi.ai') || u.includes('kimi.com'), name: 'Kimi AI', color: '#0D9488', defaultSound: 'soft_harp' },
     { id: 'huggingchat', test: u => u.includes('huggingface.co/chat'), name: 'HuggingChat', color: '#CA8A04', defaultSound: 'pro_chime' },
     { id: 'meta', test: u => u.includes('meta.ai'), name: 'Meta AI', color: '#2563EB', defaultSound: 'crystal_triad' },
     { id: 'phind', test: u => u.includes('phind.com'), name: 'Phind', color: '#16A34A', defaultSound: 'double_pulse' },
     { id: 'you', test: u => u.includes('you.com'), name: 'You.com', color: '#0284C7', defaultSound: 'pro_chime' },
     { id: 'cohere', test: u => u.includes('cohere.com'), name: 'Cohere Coral', color: '#DB2777', defaultSound: 'warm_marimba' },
-    { id: 'v0', test: u => u.includes('v0.dev'), name: 'Vercel v0', color: '#A8A298', defaultSound: 'double_pulse' },
+    { id: 'v0', test: u => u.includes('v0.dev') || u.includes('v0.app'), name: 'Vercel v0', color: '#A8A298', defaultSound: 'double_pulse' },
     { id: 'bolt', test: u => u.includes('bolt.new'), name: 'Bolt.new', color: '#D97706', defaultSound: 'double_pulse' },
     { id: 'lovable', test: u => u.includes('lovable.dev'), name: 'Lovable', color: '#E11D48', defaultSound: 'soft_harp' },
     { id: 'replit', test: u => u.includes('replit.com'), name: 'Replit AI', color: '#EA580C', defaultSound: 'warm_marimba' },
     { id: 'character', test: u => u.includes('character.ai'), name: 'Character.AI', color: '#CA8A04', defaultSound: 'soft_harp' },
     { id: 'pi', test: u => u.includes('pi.ai'), name: 'Pi AI', color: '#15803D', defaultSound: 'gentle_zen' },
     { id: 'duck', test: u => u.includes('duck.ai'), name: 'Duck.ai', color: '#DC2626', defaultSound: 'pro_chime' },
-    { id: 'blackbox', test: u => u.includes('blackbox.ai'), name: 'Blackbox AI', color: '#78736A', defaultSound: 'double_pulse' }
+    { id: 'blackbox', test: u => u.includes('blackbox.ai'), name: 'Blackbox AI', color: '#78736A', defaultSound: 'double_pulse' },
+    { id: 'manus', test: u => u.includes('manus.im'), name: 'Manus AI', color: '#18181B', defaultSound: 'pro_chime' },
+    { id: 'genspark', test: u => u.includes('genspark.ai'), name: 'Genspark', color: '#0EA5E9', defaultSound: 'crystal_triad' },
+    { id: 'zai', test: u => u.includes('z.ai') || u.includes('chatglm.cn'), name: 'Z.ai / GLM', color: '#6366F1', defaultSound: 'soft_harp' },
+    { id: 't3chat', test: u => u.includes('t3.chat'), name: 'T3 Chat', color: '#EC4899', defaultSound: 'crisp_ping' },
+    { id: 'lmarena', test: u => u.includes('lmarena.ai') || u.includes('arena.ai'), name: 'LMArena', color: '#F59E0B', defaultSound: 'double_pulse' },
+    { id: 'openrouter', test: u => u.includes('openrouter.ai/chat'), name: 'OpenRouter Chat', color: '#8B5CF6', defaultSound: 'pro_chime' },
+    { id: 'minimax', test: u => u.includes('minimax.io'), name: 'MiniMax', color: '#EF4444', defaultSound: 'warm_marimba' },
+    { id: 'typingmind', test: u => u.includes('typingmind.com'), name: 'TypingMind', color: '#2563EB', defaultSound: 'soft_glass' },
+    { id: 'abacus', test: u => u.includes('abacus.ai'), name: 'Abacus ChatLLM', color: '#14B8A6', defaultSound: 'crystal_triad' },
+    { id: 'venice', test: u => u.includes('venice.ai'), name: 'Venice AI', color: '#DC2626', defaultSound: 'gentle_zen' },
+    { id: 'kagi', test: u => u.includes('kagi.com/assistant'), name: 'Kagi Assistant', color: '#F59E0B', defaultSound: 'warm_rhodes' }
 ];
 
 function evaluateProEntitlement(data) {
@@ -322,14 +333,28 @@ async function ensureOffscreenDocument() {
 async function playChimeCentral(preset, volume) {
     try {
         await ensureOffscreenDocument();
-        const res = await chrome.runtime.sendMessage({
-            target: 'offscreen',
-            type: 'OFFSCREEN_PLAY_CHIME',
-            preset,
-            volume
-        });
-        return Boolean(res && res.ok);
+        try {
+            const res = await chrome.runtime.sendMessage({
+                target: 'offscreen',
+                type: 'OFFSCREEN_PLAY_CHIME',
+                preset,
+                volume
+            });
+            if (res && res.ok) return true;
+        } catch (firstErr) {
+            // Freshly created offscreen document may need a brief tick to register its listener
+            await new Promise((r) => setTimeout(r, 150));
+            const res2 = await chrome.runtime.sendMessage({
+                target: 'offscreen',
+                type: 'OFFSCREEN_PLAY_CHIME',
+                preset,
+                volume
+            });
+            return Boolean(res2 && res2.ok);
+        }
+        return false;
     } catch (e) {
+        console.warn('[DoneDing] playChimeCentral failed:', e);
         return false;
     }
 }
@@ -971,6 +996,20 @@ function injectBrowserWideTopBanner(bannerPayload) {
         const stage = document.createElement('div');
         stage.className = `dd-stage s-${styleId}`;
 
+        // TrustedTypes-safe pure-DOM SVG helper (zero innerHTML so Google/YouTube CSP never blocks it)
+        const SVG_NS = 'http://www.w3.org/2000/svg';
+        const mkSvg = (tag, attrs = {}, kids = []) => {
+            const el = document.createElementNS(SVG_NS, tag);
+            for (const [k, v] of Object.entries(attrs)) {
+                if (k === 'text') el.textContent = String(v);
+                else el.setAttribute(k, String(v));
+            }
+            for (const c of kids) {
+                if (c) el.appendChild(c);
+            }
+            return el;
+        };
+
         // Helper to build the hover controls (Open ↗, Mute, Close)
         const buildHoverBar = () => {
             const bar = document.createElement('div');
@@ -988,7 +1027,14 @@ function injectBrowserWideTopBanner(bannerPayload) {
                 muteBtn.type = 'button';
                 muteBtn.className = 'dd-btn-ico';
                 muteBtn.title = 'Mute this tab';
-                muteBtn.innerHTML = '<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.7 13a1.9 1.9 0 0 1-3.4 0"/><path d="M5.6 5.6A3.8 3.8 0 0 1 11.8 8v1.6l.9 1.2H3.3l.9-1.2V8"/><path d="M2.2 2.2l11.6 11.6"/></svg>';
+                muteBtn.appendChild(mkSvg('svg', {
+                    width: '11', height: '11', viewBox: '0 0 16 16', fill: 'none',
+                    stroke: 'currentColor', 'stroke-width': '1.6', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'
+                }, [
+                    mkSvg('path', { d: 'M9.7 13a1.9 1.9 0 0 1-3.4 0' }),
+                    mkSvg('path', { d: 'M5.6 5.6A3.8 3.8 0 0 1 11.8 8v1.6l.9 1.2H3.3l.9-1.2V8' }),
+                    mkSvg('path', { d: 'M2.2 2.2l11.6 11.6' })
+                ]));
                 muteBtn.addEventListener('click', (e) => {
                     e.stopPropagation();
                     dismissBanner();
@@ -1005,7 +1051,12 @@ function injectBrowserWideTopBanner(bannerPayload) {
             closeBtn.type = 'button';
             closeBtn.className = 'dd-btn-ico';
             closeBtn.title = 'Dismiss';
-            closeBtn.innerHTML = '<svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
+            closeBtn.appendChild(mkSvg('svg', {
+                width: '10', height: '10', viewBox: '0 0 16 16', fill: 'none',
+                stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round'
+            }, [
+                mkSvg('path', { d: 'M4 4l8 8M12 4l-8 8' })
+            ]));
             closeBtn.addEventListener('click', (e) => { e.stopPropagation(); dismissBanner(); });
             bar.appendChild(closeBtn);
             return bar;
@@ -1053,38 +1104,31 @@ function injectBrowserWideTopBanner(bannerPayload) {
 
         let appleOrb = null;
 
-        // Build bespoke DOM for each style
+        // Build bespoke DOM for each style (100% TrustedTypes-safe, zero innerHTML)
         if (styleId === 'cat') {
             const scene = document.createElement('div');
             scene.className = 'cat-scene';
 
             const catWrap = document.createElement('div');
             catWrap.className = 'cat-walker';
-            catWrap.innerHTML = `
-                <svg viewBox="0 0 84 62" width="78" height="58" fill="none" aria-hidden="true">
-                    <!-- Swishing Tail -->
-                    <path class="cat-tail" d="M60 32 Q76 26 74 12 Q73 7 69 9" stroke="#F59E0B" stroke-width="5.5" stroke-linecap="round"/>
-                    <path class="cat-tail" d="M60 32 Q76 26 74 12 Q73 7 69 9" stroke="#1E293B" stroke-width="1.6" stroke-linecap="round" opacity="0.35"/>
-                    <!-- Back Legs -->
-                    <rect class="cat-leg-b" x="48" y="38" width="6.5" height="16" rx="3.2" fill="#D97706" stroke="#1E293B" stroke-width="1.6"/>
-                    <rect class="cat-leg-a" x="26" y="38" width="6.5" height="16" rx="3.2" fill="#D97706" stroke="#1E293B" stroke-width="1.6"/>
-                    <!-- Body -->
-                    <ellipse cx="43" cy="34" rx="20" ry="11.5" fill="#FBBF24" stroke="#1E293B" stroke-width="2"/>
-                    <path d="M36 24 L38 29 M44 23 L45 29 M51 24 L51 29" stroke="#D97706" stroke-width="2.2" stroke-linecap="round"/>
-                    <!-- Front Legs -->
-                    <rect class="cat-leg-a" x="52" y="39" width="6.5" height="16" rx="3.2" fill="#FBBF24" stroke="#1E293B" stroke-width="1.6"/>
-                    <rect class="cat-leg-b" x="29" y="39" width="6.5" height="16" rx="3.2" fill="#FBBF24" stroke="#1E293B" stroke-width="1.6"/>
-                    <!-- Head (facing left-ish) -->
-                    <path d="M13 18 L12 6 L22 13 Z" fill="#F59E0B" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round"/>
-                    <path d="M29 14 L34 5 L36 16 Z" fill="#F59E0B" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round"/>
-                    <circle cx="24" cy="23" r="12.5" fill="#FBBF24" stroke="#1E293B" stroke-width="2"/>
-                    <circle class="cat-eye" cx="19" cy="22" r="2.2" fill="#111827"/>
-                    <circle class="cat-eye" cx="28" cy="22" r="2.2" fill="#111827"/>
-                    <path d="M22 25 L25 25 L23.5 27 Z" fill="#FB7185"/>
-                    <path d="M21 28 Q23.5 30 26 28" stroke="#1E293B" stroke-width="1.4" stroke-linecap="round"/>
-                    <path d="M8 23 L14 24 M8 26 L14 26 M33 23 L38 24 M33 26 L38 26" stroke="#1E293B" stroke-width="1.2" stroke-linecap="round"/>
-                </svg>
-            `;
+            catWrap.appendChild(mkSvg('svg', { viewBox: '0 0 84 62', width: '78', height: '58', fill: 'none', 'aria-hidden': 'true' }, [
+                mkSvg('path', { class: 'cat-tail', d: 'M60 32 Q76 26 74 12 Q73 7 69 9', stroke: '#F59E0B', 'stroke-width': '5.5', 'stroke-linecap': 'round' }),
+                mkSvg('path', { class: 'cat-tail', d: 'M60 32 Q76 26 74 12 Q73 7 69 9', stroke: '#1E293B', 'stroke-width': '1.6', 'stroke-linecap': 'round', opacity: '0.35' }),
+                mkSvg('rect', { class: 'cat-leg-b', x: '48', y: '38', width: '6.5', height: '16', rx: '3.2', fill: '#D97706', stroke: '#1E293B', 'stroke-width': '1.6' }),
+                mkSvg('rect', { class: 'cat-leg-a', x: '26', y: '38', width: '6.5', height: '16', rx: '3.2', fill: '#D97706', stroke: '#1E293B', 'stroke-width': '1.6' }),
+                mkSvg('ellipse', { cx: '43', cy: '34', rx: '20', ry: '11.5', fill: '#FBBF24', stroke: '#1E293B', 'stroke-width': '2' }),
+                mkSvg('path', { d: 'M36 24 L38 29 M44 23 L45 29 M51 24 L51 29', stroke: '#D97706', 'stroke-width': '2.2', 'stroke-linecap': 'round' }),
+                mkSvg('rect', { class: 'cat-leg-a', x: '52', y: '39', width: '6.5', height: '16', rx: '3.2', fill: '#FBBF24', stroke: '#1E293B', 'stroke-width': '1.6' }),
+                mkSvg('rect', { class: 'cat-leg-b', x: '29', y: '39', width: '6.5', height: '16', rx: '3.2', fill: '#FBBF24', stroke: '#1E293B', 'stroke-width': '1.6' }),
+                mkSvg('path', { d: 'M13 18 L12 6 L22 13 Z', fill: '#F59E0B', stroke: '#1E293B', 'stroke-width': '1.8', 'stroke-linejoin': 'round' }),
+                mkSvg('path', { d: 'M29 14 L34 5 L36 16 Z', fill: '#F59E0B', stroke: '#1E293B', 'stroke-width': '1.8', 'stroke-linejoin': 'round' }),
+                mkSvg('circle', { cx: '24', cy: '23', r: '12.5', fill: '#FBBF24', stroke: '#1E293B', 'stroke-width': '2' }),
+                mkSvg('circle', { class: 'cat-eye', cx: '19', cy: '22', r: '2.2', fill: '#111827' }),
+                mkSvg('circle', { class: 'cat-eye', cx: '28', cy: '22', r: '2.2', fill: '#111827' }),
+                mkSvg('path', { d: 'M22 25 L25 25 L23.5 27 Z', fill: '#FB7185' }),
+                mkSvg('path', { d: 'M21 28 Q23.5 30 26 28', stroke: '#1E293B', 'stroke-width': '1.4', 'stroke-linecap': 'round' }),
+                mkSvg('path', { d: 'M8 23 L14 24 M8 26 L14 26 M33 23 L38 24 M33 26 L38 26', stroke: '#1E293B', 'stroke-width': '1.2', 'stroke-linecap': 'round' })
+            ]));
 
             const bubble = document.createElement('div');
             bubble.className = 'cat-bubble';
@@ -1104,30 +1148,23 @@ function injectBrowserWideTopBanner(bannerPayload) {
 
             const shibaWrap = document.createElement('div');
             shibaWrap.className = 'shiba-walker';
-            shibaWrap.innerHTML = `
-                <svg viewBox="0 0 86 62" width="82" height="58" fill="none" aria-hidden="true">
-                    <!-- Curly Wagging Tail -->
-                    <path class="shiba-tail" d="M20 30 Q8 22 14 13 Q20 9 23 17" stroke="#EA580C" stroke-width="5.5" stroke-linecap="round"/>
-                    <!-- Legs -->
-                    <rect class="cat-leg-b" x="24" y="38" width="6.5" height="16" rx="3.2" fill="#EA580C" stroke="#1E293B" stroke-width="1.6"/>
-                    <rect class="cat-leg-a" x="50" y="38" width="6.5" height="16" rx="3.2" fill="#EA580C" stroke="#1E293B" stroke-width="1.6"/>
-                    <!-- Body -->
-                    <ellipse cx="42" cy="34" rx="20" ry="12" fill="#FB923C" stroke="#1E293B" stroke-width="2"/>
-                    <ellipse cx="44" cy="39" rx="14" ry="6" fill="#FFF7ED"/>
-                    <!-- Front Legs -->
-                    <rect class="cat-leg-a" x="29" y="39" width="6.5" height="16" rx="3.2" fill="#FFF7ED" stroke="#1E293B" stroke-width="1.6"/>
-                    <rect class="cat-leg-b" x="54" y="39" width="6.5" height="16" rx="3.2" fill="#FFF7ED" stroke="#1E293B" stroke-width="1.6"/>
-                    <!-- Head (facing right) -->
-                    <path d="M51 15 L53 4 L62 12 Z" fill="#EA580C" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round"/>
-                    <path d="M68 15 L75 5 L76 18 Z" fill="#EA580C" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round"/>
-                    <circle cx="64" cy="23" r="13" fill="#FB923C" stroke="#1E293B" stroke-width="2"/>
-                    <path d="M54 26 Q64 21 75 26 Q71 35 64 35 Q57 35 54 26 Z" fill="#FFF7ED"/>
-                    <circle class="cat-eye" cx="60" cy="21" r="2.2" fill="#111827"/>
-                    <circle class="cat-eye" cx="69" cy="21" r="2.2" fill="#111827"/>
-                    <ellipse cx="65" cy="25" rx="2.8" ry="1.9" fill="#1E293B"/>
-                    <path class="shiba-tongue" d="M62.5 27.5 Q65 33 67.5 27.5 Z" fill="#FB7185" stroke="#1E293B" stroke-width="1.1"/>
-                </svg>
-            `;
+            shibaWrap.appendChild(mkSvg('svg', { viewBox: '0 0 86 62', width: '82', height: '58', fill: 'none', 'aria-hidden': 'true' }, [
+                mkSvg('path', { class: 'shiba-tail', d: 'M20 30 Q8 22 14 13 Q20 9 23 17', stroke: '#EA580C', 'stroke-width': '5.5', 'stroke-linecap': 'round' }),
+                mkSvg('rect', { class: 'cat-leg-b', x: '24', y: '38', width: '6.5', height: '16', rx: '3.2', fill: '#EA580C', stroke: '#1E293B', 'stroke-width': '1.6' }),
+                mkSvg('rect', { class: 'cat-leg-a', x: '50', y: '38', width: '6.5', height: '16', rx: '3.2', fill: '#EA580C', stroke: '#1E293B', 'stroke-width': '1.6' }),
+                mkSvg('ellipse', { cx: '42', cy: '34', rx: '20', ry: '12', fill: '#FB923C', stroke: '#1E293B', 'stroke-width': '2' }),
+                mkSvg('ellipse', { cx: '44', cy: '39', rx: '14', ry: '6', fill: '#FFF7ED' }),
+                mkSvg('rect', { class: 'cat-leg-a', x: '29', y: '39', width: '6.5', height: '16', rx: '3.2', fill: '#FFF7ED', stroke: '#1E293B', 'stroke-width': '1.6' }),
+                mkSvg('rect', { class: 'cat-leg-b', x: '54', y: '39', width: '6.5', height: '16', rx: '3.2', fill: '#FFF7ED', stroke: '#1E293B', 'stroke-width': '1.6' }),
+                mkSvg('path', { d: 'M51 15 L53 4 L62 12 Z', fill: '#EA580C', stroke: '#1E293B', 'stroke-width': '1.8', 'stroke-linejoin': 'round' }),
+                mkSvg('path', { d: 'M68 15 L75 5 L76 18 Z', fill: '#EA580C', stroke: '#1E293B', 'stroke-width': '1.8', 'stroke-linejoin': 'round' }),
+                mkSvg('circle', { cx: '64', cy: '23', r: '13', fill: '#FB923C', stroke: '#1E293B', 'stroke-width': '2' }),
+                mkSvg('path', { d: 'M54 26 Q64 21 75 26 Q71 35 64 35 Q57 35 54 26 Z', fill: '#FFF7ED' }),
+                mkSvg('circle', { class: 'cat-eye', cx: '60', cy: '21', r: '2.2', fill: '#111827' }),
+                mkSvg('circle', { class: 'cat-eye', cx: '69', cy: '21', r: '2.2', fill: '#111827' }),
+                mkSvg('ellipse', { cx: '65', cy: '25', rx: '2.8', ry: '1.9', fill: '#1E293B' }),
+                mkSvg('path', { class: 'shiba-tongue', d: 'M62.5 27.5 Q65 33 67.5 27.5 Z', fill: '#FB7185', stroke: '#1E293B', 'stroke-width': '1.1' })
+            ]));
 
             const bubble = document.createElement('div');
             bubble.className = 'shiba-bubble';
@@ -1147,16 +1184,14 @@ function injectBrowserWideTopBanner(bannerPayload) {
 
             const spirit = document.createElement('div');
             spirit.className = 'ghost-spirit';
-            spirit.innerHTML = `
-                <svg viewBox="0 0 48 52" width="48" height="52" fill="none" aria-hidden="true">
-                    <path d="M24 4 C13 4 7 12 7 23 V44 L13 39 L18.5 44.5 L24 39 L29.5 44.5 L35 39 L41 44 V23 C41 12 35 4 24 4 Z" fill="rgba(245, 243, 255, 0.94)" stroke="#A78BFA" stroke-width="2" stroke-linejoin="round"/>
-                    <circle cx="18.5" cy="21" r="2.8" fill="#1E1B4B"/>
-                    <circle cx="29.5" cy="21" r="2.8" fill="#1E1B4B"/>
-                    <ellipse cx="14.5" cy="25.5" rx="2.6" ry="1.5" fill="#F472B6" opacity="0.7"/>
-                    <ellipse cx="33.5" cy="25.5" rx="2.6" ry="1.5" fill="#F472B6" opacity="0.7"/>
-                    <path d="M21 26.5 Q24 29.8 27 26.5" stroke="#1E1B4B" stroke-width="1.8" stroke-linecap="round"/>
-                </svg>
-            `;
+            spirit.appendChild(mkSvg('svg', { viewBox: '0 0 48 52', width: '48', height: '52', fill: 'none', 'aria-hidden': 'true' }, [
+                mkSvg('path', { d: 'M24 4 C13 4 7 12 7 23 V44 L13 39 L18.5 44.5 L24 39 L29.5 44.5 L35 39 L41 44 V23 C41 12 35 4 24 4 Z', fill: 'rgba(245, 243, 255, 0.94)', stroke: '#A78BFA', 'stroke-width': '2', 'stroke-linejoin': 'round' }),
+                mkSvg('circle', { cx: '18.5', cy: '21', r: '2.8', fill: '#1E1B4B' }),
+                mkSvg('circle', { cx: '29.5', cy: '21', r: '2.8', fill: '#1E1B4B' }),
+                mkSvg('ellipse', { cx: '14.5', cy: '25.5', rx: '2.6', ry: '1.5', fill: '#F472B6', opacity: '0.7' }),
+                mkSvg('ellipse', { cx: '33.5', cy: '25.5', rx: '2.6', ry: '1.5', fill: '#F472B6', opacity: '0.7' }),
+                mkSvg('path', { d: 'M21 26.5 Q24 29.8 27 26.5', stroke: '#1E1B4B', 'stroke-width': '1.8', 'stroke-linecap': 'round' })
+            ]));
 
             const whisper = document.createElement('div');
             whisper.className = 'ghost-whisper';
@@ -1173,12 +1208,10 @@ function injectBrowserWideTopBanner(bannerPayload) {
 
             const pow = document.createElement('div');
             pow.className = 'comic-pow';
-            pow.innerHTML = `
-                <svg viewBox="0 0 64 60" width="62" height="58" fill="none" aria-hidden="true">
-                    <path d="M32 3 L38 15 L52 7 L46 21 L61 23 L48 33 L58 46 L42 43 L38 57 L29 45 L16 55 L19 40 L4 39 L16 29 L6 16 L21 19 Z" fill="#EF4444" stroke="#111827" stroke-width="2.8" stroke-linejoin="round"/>
-                    <text x="32" y="34" text-anchor="middle" fill="#FEF08A" font-family="Impact, Arial Black, sans-serif" font-size="12" font-weight="900" letter-spacing="0.5">DING!</text>
-                </svg>
-            `;
+            pow.appendChild(mkSvg('svg', { viewBox: '0 0 64 60', width: '62', height: '58', fill: 'none', 'aria-hidden': 'true' }, [
+                mkSvg('path', { d: 'M32 3 L38 15 L52 7 L46 21 L61 23 L48 33 L58 46 L42 43 L38 57 L29 45 L16 55 L19 40 L4 39 L16 29 L6 16 L21 19 Z', fill: '#EF4444', stroke: '#111827', 'stroke-width': '2.8', 'stroke-linejoin': 'round' }),
+                mkSvg('text', { x: '32', y: '34', 'text-anchor': 'middle', fill: '#FEF08A', 'font-family': 'Impact, Arial Black, sans-serif', 'font-size': '12', 'font-weight': '900', 'letter-spacing': '0.5', text: 'DING!' })
+            ]));
 
             const card = document.createElement('div');
             card.className = 'comic-card';
@@ -1198,6 +1231,10 @@ function injectBrowserWideTopBanner(bannerPayload) {
 
             const heroWrap = document.createElement('div');
             heroWrap.className = 'emoji-hero-wrap';
+            const heroSpan = document.createElement('span');
+            heroSpan.className = 'emoji-hero';
+            heroSpan.textContent = chosenEmoji;
+            heroWrap.appendChild(heroSpan);
             const sparks = [
                 { c: '#F43F5E', ch: '✦', x: '-36px', y: '-18px' },
                 { c: '#F59E0B', ch: '●', x: '38px',  y: '-16px' },
@@ -1206,8 +1243,15 @@ function injectBrowserWideTopBanner(bannerPayload) {
                 { c: '#34D399', ch: '●', x: '-22px', y: '-30px' },
                 { c: '#FB7185', ch: '★', x: '24px',  y: '-28px' }
             ];
-            heroWrap.innerHTML = `<span class="emoji-hero">${chosenEmoji}</span>` +
-                sparks.map(s => `<span class="confetti" style="color:${s.c};--x:${s.x};--y:${s.y};">${s.ch}</span>`).join('');
+            for (const s of sparks) {
+                const sp = document.createElement('span');
+                sp.className = 'confetti';
+                sp.style.color = s.c;
+                sp.style.setProperty('--x', s.x);
+                sp.style.setProperty('--y', s.y);
+                sp.textContent = s.ch;
+                heroWrap.appendChild(sp);
+            }
 
             const cap = document.createElement('div');
             cap.className = 'emoji-caption';
@@ -1224,16 +1268,14 @@ function injectBrowserWideTopBanner(bannerPayload) {
 
             const trophy = document.createElement('div');
             trophy.className = 'arcade-trophy';
-            trophy.innerHTML = `
-                <svg viewBox="0 0 16 16" width="28" height="28" shape-rendering="crispEdges" aria-hidden="true">
-                    <rect x="4" y="2" width="8" height="6" fill="#FACC15"/>
-                    <rect x="2" y="3" width="2" height="3" fill="#F59E0B"/>
-                    <rect x="12" y="3" width="2" height="3" fill="#F59E0B"/>
-                    <rect x="6" y="8" width="4" height="3" fill="#F59E0B"/>
-                    <rect x="4" y="11" width="8" height="2" fill="#FACC15"/>
-                    <rect x="5" y="3" width="2" height="2" fill="#FEF08A"/>
-                </svg>
-            `;
+            trophy.appendChild(mkSvg('svg', { viewBox: '0 0 16 16', width: '28', height: '28', 'shape-rendering': 'crispEdges', 'aria-hidden': 'true' }, [
+                mkSvg('rect', { x: '4', y: '2', width: '8', height: '6', fill: '#FACC15' }),
+                mkSvg('rect', { x: '2', y: '3', width: '2', height: '3', fill: '#F59E0B' }),
+                mkSvg('rect', { x: '12', y: '3', width: '2', height: '3', fill: '#F59E0B' }),
+                mkSvg('rect', { x: '6', y: '8', width: '4', height: '3', fill: '#F59E0B' }),
+                mkSvg('rect', { x: '4', y: '11', width: '8', height: '2', fill: '#FACC15' }),
+                mkSvg('rect', { x: '5', y: '3', width: '2', height: '2', fill: '#FEF08A' })
+            ]));
 
             const txt = document.createElement('div');
             txt.className = 'arcade-text';
@@ -1261,7 +1303,15 @@ function injectBrowserWideTopBanner(bannerPayload) {
                 { l: '80%', d: '1.9s', dl: '-0.7s', t: '10ｹ10' },
                 { l: '92%', d: '1.5s', dl: '-0.4s', t: '01ｺ01' }
             ];
-            rain.innerHTML = cols.map(c => `<span class="matrix-col" style="left:${c.l};animation-duration:${c.d};animation-delay:${c.dl};">${c.t}</span>`).join('');
+            for (const c of cols) {
+                const colEl = document.createElement('span');
+                colEl.className = 'matrix-col';
+                colEl.style.left = c.l;
+                colEl.style.animationDuration = c.d;
+                colEl.style.animationDelay = c.dl;
+                colEl.textContent = c.t;
+                rain.appendChild(colEl);
+            }
 
             const fg = document.createElement('div');
             fg.className = 'matrix-fg';
@@ -1298,18 +1348,16 @@ function injectBrowserWideTopBanner(bannerPayload) {
 
             const ship = document.createElement('div');
             ship.className = 'rocket-ship';
-            ship.innerHTML = `
-                <svg viewBox="0 0 64 42" width="64" height="42" fill="none" aria-hidden="true">
-                    <path class="rocket-flame" d="M18 16 L4 21 L18 26 L12 21 Z" fill="#F97316"/>
-                    <path class="rocket-flame" d="M18 18 L9 21 L18 24 Z" fill="#FDE047"/>
-                    <path d="M24 12 L16 6 L28 11 Z" fill="#EF4444" stroke="#1E293B" stroke-width="1.4"/>
-                    <path d="M24 30 L16 36 L28 31 Z" fill="#EF4444" stroke="#1E293B" stroke-width="1.4"/>
-                    <path d="M18 14 C28 10 46 11 58 21 C46 31 28 32 18 28 Z" fill="#F8FAFC" stroke="#1E293B" stroke-width="1.8"/>
-                    <path d="M46 14.5 C51 16.5 55 18.6 58 21 C55 23.4 51 25.5 46 27.5 Z" fill="#EF4444"/>
-                    <circle cx="36" cy="21" r="4.5" fill="#38BDF8" stroke="#1E293B" stroke-width="1.6"/>
-                    <circle cx="37.3" cy="19.8" r="1.3" fill="#FFFFFF"/>
-                </svg>
-            `;
+            ship.appendChild(mkSvg('svg', { viewBox: '0 0 64 42', width: '64', height: '42', fill: 'none', 'aria-hidden': 'true' }, [
+                mkSvg('path', { class: 'rocket-flame', d: 'M18 16 L4 21 L18 26 L12 21 Z', fill: '#F97316' }),
+                mkSvg('path', { class: 'rocket-flame', d: 'M18 18 L9 21 L18 24 Z', fill: '#FDE047' }),
+                mkSvg('path', { d: 'M24 12 L16 6 L28 11 Z', fill: '#EF4444', stroke: '#1E293B', 'stroke-width': '1.4' }),
+                mkSvg('path', { d: 'M24 30 L16 36 L28 31 Z', fill: '#EF4444', stroke: '#1E293B', 'stroke-width': '1.4' }),
+                mkSvg('path', { d: 'M18 14 C28 10 46 11 58 21 C46 31 28 32 18 28 Z', fill: '#F8FAFC', stroke: '#1E293B', 'stroke-width': '1.8' }),
+                mkSvg('path', { d: 'M46 14.5 C51 16.5 55 18.6 58 21 C55 23.4 51 25.5 46 27.5 Z', fill: '#EF4444' }),
+                mkSvg('circle', { cx: '36', cy: '21', r: '4.5', fill: '#38BDF8', stroke: '#1E293B', 'stroke-width': '1.6' }),
+                mkSvg('circle', { cx: '37.3', cy: '19.8', r: '1.3', fill: '#FFFFFF' })
+            ]));
             scene.append(trail, ship);
             stage.appendChild(scene);
         } else if (styleId === 'ufo') {
@@ -1318,16 +1366,14 @@ function injectBrowserWideTopBanner(bannerPayload) {
 
             const saucer = document.createElement('div');
             saucer.className = 'ufo-saucer';
-            saucer.innerHTML = `
-                <svg viewBox="0 0 68 30" width="66" height="28" fill="none" aria-hidden="true">
-                    <path d="M22 14 C22 6 46 6 46 14 Z" fill="#67E8F9" stroke="#0F172A" stroke-width="1.6"/>
-                    <ellipse cx="34" cy="16" rx="28" ry="7.5" fill="#94A3B8" stroke="#0F172A" stroke-width="1.8"/>
-                    <ellipse cx="34" cy="18" rx="18" ry="4" fill="#334155"/>
-                    <circle cx="18" cy="16" r="2" fill="#FDE047"/>
-                    <circle cx="34" cy="17.5" r="2.2" fill="#34D399"/>
-                    <circle cx="50" cy="16" r="2" fill="#F472B6"/>
-                </svg>
-            `;
+            saucer.appendChild(mkSvg('svg', { viewBox: '0 0 68 30', width: '66', height: '28', fill: 'none', 'aria-hidden': 'true' }, [
+                mkSvg('path', { d: 'M22 14 C22 6 46 6 46 14 Z', fill: '#67E8F9', stroke: '#0F172A', 'stroke-width': '1.6' }),
+                mkSvg('ellipse', { cx: '34', cy: '16', rx: '28', ry: '7.5', fill: '#94A3B8', stroke: '#0F172A', 'stroke-width': '1.8' }),
+                mkSvg('ellipse', { cx: '34', cy: '18', rx: '18', ry: '4', fill: '#334155' }),
+                mkSvg('circle', { cx: '18', cy: '16', r: '2', fill: '#FDE047' }),
+                mkSvg('circle', { cx: '34', cy: '17.5', r: '2.2', fill: '#34D399' }),
+                mkSvg('circle', { cx: '50', cy: '16', r: '2', fill: '#F472B6' })
+            ]));
             const beam = document.createElement('div');
             beam.className = 'ufo-beam-box';
             const br = document.createElement('span'); br.className = 'ufo-brand'; br.textContent = platformText;
@@ -1343,16 +1389,14 @@ function injectBrowserWideTopBanner(bannerPayload) {
 
             const disc = document.createElement('div');
             disc.className = 'vinyl-disc';
-            disc.innerHTML = `
-                <svg viewBox="0 0 48 48" width="46" height="46" fill="none" aria-hidden="true">
-                    <circle cx="24" cy="24" r="22" fill="#0F172A" stroke="#334155" stroke-width="1.5"/>
-                    <circle cx="24" cy="24" r="17" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
-                    <circle cx="24" cy="24" r="13" stroke="rgba(255,255,255,0.10)" stroke-width="1"/>
-                    <path d="M24 4 A20 20 0 0 1 42 16" stroke="rgba(255,255,255,0.22)" stroke-width="2.5" stroke-linecap="round"/>
-                    <circle cx="24" cy="24" r="7.5" fill="${accent}"/>
-                    <circle cx="24" cy="24" r="2.2" fill="#0F172A"/>
-                </svg>
-            `;
+            disc.appendChild(mkSvg('svg', { viewBox: '0 0 48 48', width: '46', height: '46', fill: 'none', 'aria-hidden': 'true' }, [
+                mkSvg('circle', { cx: '24', cy: '24', r: '22', fill: '#0F172A', stroke: '#334155', 'stroke-width': '1.5' }),
+                mkSvg('circle', { cx: '24', cy: '24', r: '17', stroke: 'rgba(255,255,255,0.14)', 'stroke-width': '1' }),
+                mkSvg('circle', { cx: '24', cy: '24', r: '13', stroke: 'rgba(255,255,255,0.10)', 'stroke-width': '1' }),
+                mkSvg('path', { d: 'M24 4 A20 20 0 0 1 42 16', stroke: 'rgba(255,255,255,0.22)', 'stroke-width': '2.5', 'stroke-linecap': 'round' }),
+                mkSvg('circle', { cx: '24', cy: '24', r: '7.5', fill: accent }),
+                mkSvg('circle', { cx: '24', cy: '24', r: '2.2', fill: '#0F172A' })
+            ]));
             const sleeve = document.createElement('div');
             sleeve.className = 'vinyl-sleeve';
             const br = document.createElement('span'); br.className = 'vinyl-brand'; br.textContent = platformText;
@@ -1375,12 +1419,10 @@ function injectBrowserWideTopBanner(bannerPayload) {
 
             const plane = document.createElement('div');
             plane.className = 'plane-svg';
-            plane.innerHTML = `
-                <svg viewBox="0 0 44 36" width="42" height="34" fill="none" aria-hidden="true">
-                    <path d="M3 16 L41 5 L25 32 L18 22 Z" fill="#F8FAFC" stroke="#0284C7" stroke-width="1.8" stroke-linejoin="round"/>
-                    <path d="M41 5 L18 22 L17 30 L22 25" fill="#BAE6FD" stroke="#0284C7" stroke-width="1.6" stroke-linejoin="round"/>
-                </svg>
-            `;
+            plane.appendChild(mkSvg('svg', { viewBox: '0 0 44 36', width: '42', height: '34', fill: 'none', 'aria-hidden': 'true' }, [
+                mkSvg('path', { d: 'M3 16 L41 5 L25 32 L18 22 Z', fill: '#F8FAFC', stroke: '#0284C7', 'stroke-width': '1.8', 'stroke-linejoin': 'round' }),
+                mkSvg('path', { d: 'M41 5 L18 22 L17 30 L22 25', fill: '#BAE6FD', stroke: '#0284C7', 'stroke-width': '1.6', 'stroke-linejoin': 'round' })
+            ]));
             scene.append(note, plane);
             stage.appendChild(scene);
         } else {
@@ -1391,14 +1433,18 @@ function injectBrowserWideTopBanner(bannerPayload) {
             orbWrap.className = 'apple-orb-wrap';
             const ripple = document.createElement('span'); ripple.className = 'apple-ripple';
             const orb = document.createElement('div'); orb.className = 'apple-orb';
-            orb.innerHTML = `
-                <div class="apple-bars" aria-hidden="true">
-                    <span class="apple-bar"></span><span class="apple-bar"></span><span class="apple-bar"></span>
-                </div>
-                <svg class="apple-check" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                    <path d="M3.5 8.4L6.6 11.5L12.6 4.8" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-            `;
+            const bars = document.createElement('div');
+            bars.className = 'apple-bars';
+            bars.setAttribute('aria-hidden', 'true');
+            for (let i = 0; i < 3; i++) {
+                const barEl = document.createElement('span');
+                barEl.className = 'apple-bar';
+                bars.appendChild(barEl);
+            }
+            const checkSvg = mkSvg('svg', { class: 'apple-check', viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': 'true' }, [
+                mkSvg('path', { d: 'M3.5 8.4L6.6 11.5L12.6 4.8', stroke: '#FFFFFF', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })
+            ]);
+            orb.append(bars, checkSvg);
             appleOrb = orb;
             orbWrap.append(ripple, orb);
 
@@ -1986,11 +2032,12 @@ async function handleGenerationCompleted(message, sender) {
     stats.lastCompletedWindowId = windowId || null;
 
     const recent = Array.isArray(data.recentCompletions) ? data.recentCompletions : [];
+    const safeTitle = String(message.title || 'Conversation').slice(0, 80);
     recent.unshift({
         platformId,
         platformName: message.platformName || hostname,
         brandColor: message.brandColor || '#E05628',
-        title: message.title || 'Conversation',
+        title: safeTitle,
         soundPreset: chosenSound,
         soundLabel: soundDisplayText,
         elapsedMs: message.elapsedMs || 0,
@@ -1998,8 +2045,12 @@ async function handleGenerationCompleted(message, sender) {
         tabId: tabId || null,
         windowId: windowId || null
     });
-    const trimmedRecent = recent.slice(0, 12);
-    await chrome.storage.sync.set({ stats, recentCompletions: trimmedRecent });
+    const trimmedRecent = recent.slice(0, 8);
+    try {
+        await chrome.storage.sync.set({ stats, recentCompletions: trimmedRecent });
+    } catch (storageErr) {
+        console.warn('[DoneDing] storage.sync.set failed (continuing alert):', storageErr);
+    }
 
     broadcastRegistryUpdate({
         platformName: stats.lastCompletedSite,

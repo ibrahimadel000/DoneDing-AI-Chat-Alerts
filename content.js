@@ -26,64 +26,104 @@
     }, { once: true });
 
     function isElementVisible(el) {
-        if (!el) return false;
-        if (typeof el.checkVisibility === 'function') {
-            return el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
+        if (!el || !el.isConnected) return false;
+        const style = window.getComputedStyle(el);
+        if (!style || style.display === 'none' || style.visibility === 'hidden' || parseFloat(style.opacity || '1') < 0.05) {
+            return false;
         }
         const rect = el.getBoundingClientRect();
-        return rect.width > 0 && rect.height > 0;
+        if (rect.width > 0 && rect.height > 0) return true;
+        if (style.display === 'contents' && el.firstElementChild) {
+            const childRect = el.firstElementChild.getBoundingClientRect();
+            return childRect.width > 0 && childRect.height > 0;
+        }
+        return false;
     }
 
     function isInsideNavOrMenu(el) {
         if (!el || !el.closest) return false;
+        if (el.closest('chat-window, model-response, input-area-v2, .input-area, .send-button-container, ms-prompt-input-wrapper')) {
+            return false;
+        }
         return Boolean(el.closest(
-            'nav, aside, bard-sidenav, side-navigation-content, mat-sidenav, ' +
+            'nav, aside, mat-sidenav, side-navigation-v2, .conversations-container, ' +
             '[role="navigation"], [role="menu"], [role="menubar"], [role="listbox"], ' +
-            '.cdk-overlay-container, .mat-mdc-menu-panel, [class*="sidenav" i], [class*="sidebar" i]'
+            '.cdk-overlay-container, .mat-mdc-menu-panel'
         ));
     }
 
-    const GEMINI_STOP_LABEL_RE = /^(stop|stop response|stop generating|stop running|stop streaming|إيقاف|إيقاف الرد|إيقاف الإنشاء)$/i;
+    function queryAllDeep(selector, root = document) {
+        const results = [];
+        try {
+            results.push(...root.querySelectorAll(selector));
+            const hosts = root.querySelectorAll(
+                'chat-window, input-area-v2, .input-area, .send-button-container, stop-button, bard-avatar, model-response, ms-prompt-input-wrapper'
+            );
+            for (const h of hosts) {
+                if (h.shadowRoot) {
+                    results.push(...h.shadowRoot.querySelectorAll(selector));
+                }
+            }
+        } catch (e) {}
+        return results;
+    }
 
     function checkGeminiGenerating() {
-        const explicitStops = document.querySelectorAll(
+        const stopBtns = queryAllDeep(
             'stop-button, ' +
             'button[data-test-id="stop-button"], ' +
             'button[data-testid="stop-button"], ' +
             'button.send-button.stop, ' +
+            'button.stop, ' +
             'button[aria-label*="Stop response" i], ' +
             'button[aria-label*="Stop generating" i], ' +
             'button[aria-label*="Stop running" i], ' +
-            'button[aria-label*="إيقاف الرد" i]'
+            'button[aria-label*="إيقاف الرد" i], ' +
+            'button[aria-label*="إيقاف" i], ' +
+            'button[aria-label*="Stop" i]'
         );
-        for (const btn of explicitStops) {
+        for (const btn of stopBtns) {
             if (isElementVisible(btn) && !isInsideNavOrMenu(btn) && !isLikelyNonAIStopButton(btn)) {
                 return true;
             }
         }
 
         const inputContainers = document.querySelectorAll(
-            '.input-area, .send-button-container, input-container, ms-prompt-input-wrapper, .input-buttons-wrapper-bottom, .text-input-field'
+            'input-area-v2, .input-area, .send-button-container, input-container, chat-window, ms-prompt-input-wrapper'
         );
         for (const container of inputContainers) {
             if (!isElementVisible(container) || isInsideNavOrMenu(container)) continue;
 
-            const composerBtns = container.querySelectorAll('button, [role="button"]');
-            for (const btn of composerBtns) {
-                if (!isElementVisible(btn) || isLikelyNonAIStopButton(btn)) continue;
-                const aria = (btn.getAttribute('aria-label') || '').trim();
-                if (aria && GEMINI_STOP_LABEL_RE.test(aria)) return true;
-            }
-
-            const icons = container.querySelectorAll('mat-icon, .google-symbols, .google-material-icons');
-            for (const icon of icons) {
-                const txt = icon.textContent.trim().toLowerCase();
-                if ((txt === 'stop' || txt === 'stop_circle') && isElementVisible(icon)) {
+            const stopIndicators = queryAllDeep(
+                '.stop-icon, mat-icon[fonticon="stop"], mat-icon[data-mat-icon-name="stop"], ' +
+                'mat-icon, .google-symbols, .google-material-icons',
+                container
+            );
+            for (const icon of stopIndicators) {
+                if (!isElementVisible(icon) || isInsideNavOrMenu(icon)) continue;
+                const txt = (
+                    (icon.getAttribute('fonticon') || '') + ' ' +
+                    (icon.getAttribute('data-mat-icon-name') || '') + ' ' +
+                    (icon.textContent || '')
+                ).trim().toLowerCase();
+                const isExplicitStopEl =
+                    icon.classList.contains('stop-icon') ||
+                    /\b(stop|stop_circle)\b/.test(txt);
+                if (isExplicitStopEl) {
                     const parentBtn = icon.closest('button, [role="button"]');
                     if (!parentBtn || !isLikelyNonAIStopButton(parentBtn)) return true;
                 }
             }
         }
+
+        // Fallback: active Gemini response streaming indicators on the latest response only
+        const streamingEl = queryAllDeep(
+            'bard-avatar[streaming="true"], bard-avatar.streaming, model-response:last-of-type [aria-busy="true"]'
+        ).find(el => isElementVisible(el) && !isInsideNavOrMenu(el));
+        if (streamingEl) {
+            return true;
+        }
+
         return false;
     }
 
@@ -91,6 +131,8 @@
         const stopSelectors = [
             'button[aria-label*="Stop Response" i]',
             'button[aria-label*="Stop generating" i]',
+            'button[aria-label*="Stop" i]',
+            'button[aria-label*="إيقاف" i]',
             'button[data-testid*="stop" i]',
             '[data-is-streaming="true"]'
         ];
@@ -113,12 +155,41 @@
     function checkChatGPTGenerating() {
         const stopBtns = document.querySelectorAll(
             'button[data-testid="stop-button"], ' +
+            '#composer-submit-button[data-testid="stop-button"], ' +
             'button[aria-label*="Stop streaming" i], ' +
             'button[aria-label*="Stop generating" i], ' +
-            '.result-streaming'
+            'button[aria-label*="Stop response" i], ' +
+            'button[aria-label*="إيقاف" i], ' +
+            'button[aria-label*="Arrêter" i], ' +
+            'button[aria-label*="Detener" i], ' +
+            'button[aria-label*="停止" i], ' +
+            'button[aria-label*="Stop" i], ' +
+            '.result-streaming, ' +
+            '[data-is-streaming="true"]'
         );
         for (const el of stopBtns) {
             if (isElementVisible(el) && !isInsideNavOrMenu(el) && !isLikelyNonAIStopButton(el)) return true;
+        }
+
+        // Fallback: inspect ChatGPT's #composer-submit-button for a stop-square SVG or localized stop label
+        const submitBtn = document.querySelector('#composer-submit-button, form button[data-testid*="stop" i]');
+        if (submitBtn && isElementVisible(submitBtn) && !isInsideNavOrMenu(submitBtn) && !isLikelyNonAIStopButton(submitBtn)) {
+            const meta = (
+                (submitBtn.getAttribute('aria-label') || '') + ' ' +
+                (submitBtn.getAttribute('data-testid') || '') + ' ' +
+                (submitBtn.getAttribute('title') || '')
+            ).toLowerCase();
+            if (/(stop|cancel|إيقاف|ايقاف|arrêter|detener|停止|остановить|parar|durdur)/i.test(meta)) {
+                return true;
+            }
+            const svg = submitBtn.querySelector('svg');
+            if (svg && !submitBtn.disabled) {
+                const rects = svg.querySelectorAll('rect');
+                const paths = svg.querySelectorAll('path');
+                if (rects.length === 1 && paths.length === 0) {
+                    return true;
+                }
+            }
         }
         return false;
     }
@@ -289,11 +360,20 @@
 
     function checkDeepSeekGenerating() {
         if (checkGenericAIGenerating()) return true;
-        const inputBtns = document.querySelectorAll('[class*="chat-input"] [role="button"], [class*="ds-icon-button"]');
+        const inputBtns = document.querySelectorAll('[class*="chat-input"] [role="button"], [class*="ds-icon-button"], [role="button"]');
         for (const b of inputBtns) {
-            if (!isElementVisible(b)) continue;
-            const aria = (b.getAttribute('aria-label') || '').toLowerCase();
-            if (aria.includes('stop')) return true;
+            if (!isElementVisible(b) || isInsideNavOrMenu(b) || isLikelyNonAIStopButton(b)) continue;
+            const aria = ((b.getAttribute('aria-label') || '') + ' ' + (b.getAttribute('title') || '')).toLowerCase();
+            if (/(stop|停止|إيقاف)/i.test(aria)) return true;
+            // DeepSeek's active stop button often renders a single <rect> stop square inside a circular icon button
+            if (b.closest('[class*="chat-input"], form, [class*="ds-"]') && b.getAttribute('aria-disabled') !== 'true') {
+                const svg = b.querySelector('svg');
+                if (svg) {
+                    const rects = svg.querySelectorAll('rect');
+                    const paths = svg.querySelectorAll('path');
+                    if (rects.length === 1 && paths.length === 0) return true;
+                }
+            }
         }
         return false;
     }
@@ -314,13 +394,23 @@
         const stopBtns = document.querySelectorAll(
             'button[aria-label*="Stop" i], ' +
             'button[data-testid*="stop" i], ' +
+            'button[data-test-id*="stop" i], ' +
             'button[title*="Stop" i], ' +
             '[role="button"][aria-label*="Stop" i], ' +
             '[role="button"][title*="Stop" i], ' +
             'button[aria-label*="Cancel" i][class*="stop" i], ' +
+            'button[aria-label*="Abort" i], ' +
             'button[aria-label*="إيقاف" i], ' +
+            'button[aria-label*="ايقاف" i], ' +
             'button[aria-label*="Arrêter" i], ' +
-            'button[aria-label*="Detener" i]'
+            'button[aria-label*="Detener" i], ' +
+            'button[aria-label*="Stoppen" i], ' +
+            'button[aria-label*="停止" i], ' +
+            'button[aria-label*="Остановить" i], ' +
+            'button[aria-label*="Parar" i], ' +
+            'button[aria-label*="Durdur" i], ' +
+            '[data-is-streaming="true"], ' +
+            '[data-streaming="true"]'
         );
         for (const stopBtn of stopBtns) {
             if (isElementVisible(stopBtn) && !isInsideNavOrMenu(stopBtn) && !isLikelyNonAIStopButton(stopBtn)) {
@@ -330,14 +420,16 @@
 
         const buttons = document.querySelectorAll('button, [role="button"]');
         for (const btn of buttons) {
-            if (!isElementVisible(btn) || isLikelyNonAIStopButton(btn)) continue;
+            if (!isElementVisible(btn) || isInsideNavOrMenu(btn) || isLikelyNonAIStopButton(btn)) continue;
             const text = (btn.textContent || '').trim().toLowerCase();
             if (
                 text === 'stop' ||
                 text === 'stop generating' ||
                 text === 'stop responding' ||
                 text === 'stop response' ||
-                text === 'إيقاف'
+                text === 'stop streaming' ||
+                text === 'إيقاف' ||
+                text === '停止'
             ) {
                 return true;
             }
@@ -359,20 +451,31 @@
         { id: 'poe', match: h => h.includes('poe.com'), name: 'Poe', color: '#C084FC', check: checkGenericAIGenerating },
         { id: 'mistral', match: h => h.includes('mistral.ai'), name: 'Mistral Le Chat', color: '#EA580C', check: checkGenericAIGenerating },
         { id: 'qwen', match: h => h.includes('qwen.ai') || h.includes('qwenlm.ai'), name: 'Qwen Chat', color: '#0284C7', check: checkGenericAIGenerating },
-        { id: 'kimi', match: h => h.includes('moonshot.cn') || h.includes('kimi.ai'), name: 'Kimi AI', color: '#0D9488', check: checkGenericAIGenerating },
+        { id: 'kimi', match: h => h.includes('moonshot.cn') || h.includes('kimi.ai') || h.includes('kimi.com'), name: 'Kimi AI', color: '#0D9488', check: checkGenericAIGenerating },
         { id: 'huggingchat', match: (h, path) => h.includes('huggingface.co') && path.startsWith('/chat'), name: 'HuggingChat', color: '#CA8A04', check: checkGenericAIGenerating },
         { id: 'meta', match: h => h.includes('meta.ai'), name: 'Meta AI', color: '#2563EB', check: checkGenericAIGenerating },
         { id: 'phind', match: h => h.includes('phind.com'), name: 'Phind', color: '#16A34A', check: checkGenericAIGenerating },
         { id: 'you', match: h => h.includes('you.com'), name: 'You.com', color: '#0284C7', check: checkGenericAIGenerating },
         { id: 'cohere', match: h => h.includes('cohere.com'), name: 'Cohere Coral', color: '#DB2777', check: checkGenericAIGenerating },
-        { id: 'v0', match: h => h.includes('v0.dev'), name: 'Vercel v0', color: '#A8A298', check: checkGenericAIGenerating },
+        { id: 'v0', match: h => h.includes('v0.dev') || h.includes('v0.app'), name: 'Vercel v0', color: '#A8A298', check: checkGenericAIGenerating },
         { id: 'bolt', match: h => h.includes('bolt.new'), name: 'Bolt.new', color: '#D97706', check: checkGenericAIGenerating },
         { id: 'lovable', match: h => h.includes('lovable.dev'), name: 'Lovable', color: '#E11D48', check: checkGenericAIGenerating },
         { id: 'replit', match: h => h.includes('replit.com'), name: 'Replit AI', color: '#EA580C', check: checkGenericAIGenerating },
         { id: 'character', match: h => h.includes('character.ai'), name: 'Character.AI', color: '#CA8A04', check: checkGenericAIGenerating },
         { id: 'pi', match: h => h.includes('pi.ai'), name: 'Pi AI', color: '#15803D', check: checkGenericAIGenerating },
         { id: 'duck', match: h => h.includes('duck.ai'), name: 'Duck.ai', color: '#DC2626', check: checkGenericAIGenerating },
-        { id: 'blackbox', match: h => h.includes('blackbox.ai'), name: 'Blackbox AI', color: '#78736A', check: checkGenericAIGenerating }
+        { id: 'blackbox', match: h => h.includes('blackbox.ai'), name: 'Blackbox AI', color: '#78736A', check: checkGenericAIGenerating },
+        { id: 'manus', match: h => h.includes('manus.im'), name: 'Manus AI', color: '#18181B', check: checkGenericAIGenerating },
+        { id: 'genspark', match: h => h.includes('genspark.ai'), name: 'Genspark', color: '#0EA5E9', check: checkGenericAIGenerating },
+        { id: 'zai', match: h => h.includes('z.ai') || h.includes('chatglm.cn'), name: 'Z.ai / GLM', color: '#6366F1', check: checkGenericAIGenerating },
+        { id: 't3chat', match: h => h.includes('t3.chat'), name: 'T3 Chat', color: '#EC4899', check: checkGenericAIGenerating },
+        { id: 'lmarena', match: h => h.includes('lmarena.ai') || h.includes('arena.ai'), name: 'LMArena', color: '#F59E0B', check: checkGenericAIGenerating },
+        { id: 'openrouter', match: (h, path) => h.includes('openrouter.ai') && path.startsWith('/chat'), name: 'OpenRouter Chat', color: '#8B5CF6', check: checkGenericAIGenerating },
+        { id: 'minimax', match: h => h.includes('minimax.io'), name: 'MiniMax', color: '#EF4444', check: checkGenericAIGenerating },
+        { id: 'typingmind', match: h => h.includes('typingmind.com'), name: 'TypingMind', color: '#2563EB', check: checkGenericAIGenerating },
+        { id: 'abacus', match: h => h.includes('abacus.ai'), name: 'Abacus ChatLLM', color: '#14B8A6', check: checkGenericAIGenerating },
+        { id: 'venice', match: h => h.includes('venice.ai'), name: 'Venice AI', color: '#DC2626', check: checkGenericAIGenerating },
+        { id: 'kagi', match: (h, path) => h.includes('kagi.com') && path.startsWith('/assistant'), name: 'Kagi Assistant', color: '#F59E0B', check: checkGenericAIGenerating }
     ];
 
     function getPlatformInfo() {
@@ -492,13 +595,13 @@
     function isStopControlElement(el) {
         if (!el || el.nodeType !== 1) return false;
         const target = el.closest
-            ? el.closest('stop-button, button, [role="button"], .send-button-container')
+            ? el.closest('stop-button, button, [role="button"]')
             : el;
         if (!target) return false;
 
         if (target.tagName === 'STOP-BUTTON') return true;
-        if (target.matches && target.matches('.send-button-container, .send-button.stop, button.stop')) return true;
-        if (target.closest && target.closest('.send-button-container, stop-button')) return true;
+        if (target.matches && target.matches('.send-button.stop, button.stop')) return true;
+        if (target.closest && target.closest('stop-button')) return true;
 
         const cls = typeof target.className === 'string' ? target.className : '';
         const iconEl = target.querySelector ? target.querySelector('mat-icon, .google-symbols, .google-material-icons') : null;
@@ -527,7 +630,8 @@
     }
 
     const onCancelPointer = (e) => {
-        if (!isActiveInstance || (!isGenerating && !checkIsGenerating())) return;
+        if (!isActiveInstance || !isGenerating) return;
+        if ((Date.now() - generationStartTime) < 350) return;
         const path = typeof e.composedPath === 'function' ? e.composedPath() : [e.target];
         for (const node of path) {
             if (node && node.nodeType === 1 && isStopControlElement(node)) {
@@ -538,7 +642,8 @@
     };
 
     const onCancelKeyDown = (e) => {
-        if (!isActiveInstance || (!isGenerating && !checkIsGenerating())) return;
+        if (!isActiveInstance || !isGenerating) return;
+        if ((Date.now() - generationStartTime) < 350) return;
         if (e.key === 'Escape') {
             userCancelledAt = Date.now();
         } else if ((e.key === 'Enter' || e.key === ' ') && e.target && isStopControlElement(e.target)) {

@@ -295,7 +295,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         headerStatusLed.title = !isOn ? 'Monitor Standby' : (genCount > 0 ? 'AI Generating' : 'Monitor Active');
         if (workbenchRoot) workbenchRoot.classList.toggle('is-standby', !isOn);
         if (standbyPill) standbyPill.setAttribute('aria-hidden', isOn ? 'true' : 'false');
-        footerStatusText.textContent = isOn ? '27 AI hosts' : 'Standby mode';
+        footerStatusText.textContent = isOn ? '38 AI hosts' : 'Standby mode';
     }
     updateStatusIndicators();
 
